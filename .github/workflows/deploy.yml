@@ -1,0 +1,25 @@
+name: deploy
+
+# Phase 0 skeleton: manual trigger only, no real deployment steps.
+# Will be completed when environment info, secrets and deploy permission are approved by PM.
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        type: choice
+        options: [staging, production]
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment }}
+    steps:
+      - name: Deployment not configured
+        run: |
+          echo "Deployment is not configured in Phase 0."
+          exit 1

@@ -1,0 +1,11 @@
+// Prisma schema – Phase 0 contains only generator and datasource.
+// Models will be added in Phase 1 following docs/database/DATABASE_CONVENTION.md.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}

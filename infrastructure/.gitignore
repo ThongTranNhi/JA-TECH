@@ -1,0 +1,5 @@
+environments/.env*
+!environments/*.example
+backup/*.sql
+backup/*.sql.gz
+*.log
