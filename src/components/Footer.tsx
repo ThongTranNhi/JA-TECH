@@ -3,24 +3,24 @@ import { Cpu } from 'lucide-react'
 
 export function Footer() {
   return (
-    <footer className="mt-16 border-t border-[#61787b]/30 bg-[#2b5278] text-slate-200">
+    <footer className="mt-16 border-t border-jt-slate/30 bg-jt-burgundy text-white/85">
       <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-4">
           {/* Brand */}
           <div>
             <Link to="/" className="inline-flex items-center gap-2">
-              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#a52e45] text-white">
+              <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-jt-navy text-white">
                 <Cpu className="h-4 w-4" aria-hidden="true" />
               </span>
               <span className="font-display text-lg font-extrabold text-white">
                 JATech
               </span>
             </Link>
-            <p className="mt-3 text-sm leading-relaxed text-[#ead8b1]/90">
+            <p className="mt-3 text-sm leading-relaxed text-jt-sand/90">
               Cửa hàng công nghệ demo dành cho sinh viên, nhân viên văn phòng, dân IT,
               người làm việc từ xa và khách hàng tự build PC.
             </p>
-            <p className="mt-3 text-xs text-slate-300">
+            <p className="mt-3 text-xs text-white/75">
               Lưu ý: Toàn bộ giá, tồn kho, đánh giá và ưu đãi trên trang là dữ liệu mẫu minh họa.
             </p>
           </div>
@@ -103,20 +103,20 @@ export function Footer() {
                   Tư vấn cấu hình &amp; Hỗ trợ
                 </Link>
               </li>
-              <li className="text-slate-300">
+              <li className="text-white/75">
                 Email (Placeholder): support@jatech-demo.example
               </li>
-              <li className="text-slate-300">
+              <li className="text-white/75">
                 Hotline (Placeholder): 1900 0000 (chưa kích hoạt)
               </li>
-              <li className="text-slate-300">
+              <li className="text-white/75">
                 Địa chỉ (Placeholder): Đang cập nhật khi vận hành chính thức
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-[#61787b]/40 pt-6 text-xs text-slate-200 sm:flex-row sm:items-center">
+        <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-jt-slate/40 pt-6 text-xs text-white/85 sm:flex-row sm:items-center">
           <p>© 2026 JATech Demo Storefront. Giao diện mẫu phục vụ kiểm thử trải nghiệm.</p>
           <p>Chưa tích hợp thanh toán, tài khoản hoặc tồn kho thực tế.</p>
         </div>

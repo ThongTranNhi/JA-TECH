@@ -37,7 +37,7 @@ export function ScrollReveal({
           }
         }
       },
-      { threshold: 0.1, rootMargin: '0px 0px -32px 0px' }
+      { threshold: 0.08, rootMargin: '0px 0px -32px 0px' }
     )
 
     observer.observe(el)
@@ -52,8 +52,8 @@ export function ScrollReveal({
     <div
       ref={ref}
       style={{ transitionDelay: `${delayMs}ms` }}
-      className={`transition-all duration-500 ease-out will-change-transform ${
-        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-3.5'
+      className={`transition-all duration-[680ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+        visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-7'
       } ${className}`}
     >
       {children}

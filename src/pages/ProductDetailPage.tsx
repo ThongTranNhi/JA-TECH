@@ -34,15 +34,15 @@ export function ProductDetailPage() {
   if (!product) {
     return (
       <div className="mx-auto max-w-4xl px-4 py-16 text-center sm:px-6">
-        <h1 className="font-display text-2xl font-bold text-slate-900">
+        <h1 className="font-display text-2xl font-bold text-black">
           Không tìm thấy sản phẩm mẫu
         </h1>
-        <p className="mt-2 text-sm text-slate-600">
+        <p className="mt-2 text-sm text-jt-slate">
           Sản phẩm bạn tìm không tồn tại trong dữ liệu demo hiện tại.
         </p>
         <Link
           to="/"
-          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#a52e45] px-5 py-2.5 text-sm font-semibold text-white hover:bg-[#8c2438]"
+          className="mt-6 inline-flex items-center gap-2 rounded-xl bg-jt-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-jt-terracotta"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           Về trang chủ
@@ -77,25 +77,25 @@ export function ProductDetailPage() {
 
   return (
     <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-      <nav aria-label="Breadcrumb" className="text-xs text-slate-500">
-        <Link to="/" className="hover:text-[#a52e45]">
+      <nav aria-label="Breadcrumb" className="text-xs text-jt-slate">
+        <Link to="/" className="hover:text-black">
           Trang chủ
         </Link>
         <span className="mx-2">/</span>
         <Link
           to={product.categoryGroup === 'pc-parts' ? '/linh-kien-pc' : '/laptop-phu-kien'}
-          className="hover:text-[#a52e45]"
+          className="hover:text-black"
         >
           {getCategoryName(product.category)}
         </Link>
         <span className="mx-2">/</span>
-        <span className="font-medium text-slate-800">{product.name}</span>
+        <span className="font-medium text-black">{product.name}</span>
       </nav>
 
       {/* Main Product Section */}
       <div className="mt-6 grid gap-8 lg:grid-cols-12">
         <div className="lg:col-span-6">
-          <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+          <div className="overflow-hidden rounded-2xl border border-jt-slate/25 bg-white">
             <img
               src={product.image}
               alt={product.name}
@@ -105,34 +105,34 @@ export function ProductDetailPage() {
         </div>
 
         <div className="lg:col-span-6">
-          <div className="rounded-2xl border border-slate-200 bg-white p-6">
+          <div className="rounded-2xl border border-jt-slate/25 bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="rounded-full bg-slate-100 px-3 py-1 font-semibold text-slate-700">
+              <span className="rounded-full bg-jt-slate/10 px-3 py-1 font-semibold text-black">
                 {product.brand} • {getCategoryName(product.category)}
               </span>
-              <span className="inline-flex items-center gap-1 font-medium text-slate-700 tabular-nums">
-                <Star className="h-4 w-4 fill-[#bf5c45] text-[#bf5c45]" aria-hidden="true" />
+              <span className="inline-flex items-center gap-1 font-medium text-black tabular-nums">
+                <Star className="h-4 w-4 fill-jt-terracotta text-jt-terracotta" aria-hidden="true" />
                 {product.rating.toFixed(1)} ({product.reviewCount} đánh giá mẫu)
               </span>
             </div>
 
-            <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="mt-3 font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
               {product.name}
             </h1>
-            <p className="mt-2 text-sm text-slate-600">{product.shortSpec}</p>
+            <p className="mt-2 text-sm text-jt-slate">{product.shortSpec}</p>
 
             {/* Price */}
-            <div className="mt-5 flex flex-wrap items-baseline gap-3 rounded-xl bg-slate-50 p-4">
-              <span className="text-3xl font-extrabold text-[#2b5278] tabular-nums">
+            <div className="mt-5 flex flex-wrap items-baseline gap-3 rounded-xl bg-jt-sand/15 p-4">
+              <span className="text-3xl font-extrabold text-jt-burgundy tabular-nums">
                 {formatVnd(finalPrice)}
               </span>
               {product.originalPrice && product.originalPrice > finalPrice && (
                 <>
-                  <span className="text-sm text-slate-400 line-through tabular-nums">
+                  <span className="text-sm text-jt-slate/70 line-through tabular-nums">
                     {formatVnd(product.originalPrice)}
                   </span>
                   {discount !== null && (
-                    <span className="rounded-full bg-[#ead8b1] px-2.5 py-0.5 text-xs font-bold text-[#2b5278]">
+                    <span className="rounded-full bg-jt-sand px-2.5 py-0.5 text-xs font-bold text-black">
                       Giảm {discount}% (mẫu)
                     </span>
                   )}
@@ -140,15 +140,18 @@ export function ProductDetailPage() {
               )}
             </div>
 
-            <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-[#61787b]">
+            <p className="mt-3 inline-flex items-center gap-1.5 text-sm font-medium text-jt-slate">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
               {product.stockStatus}
+            </p>
+            <p className="mt-2 text-xs text-jt-slate" role="note">
+              Giá và tồn kho là dữ liệu minh họa. Website chưa nhận đơn hoặc thanh toán thật.
             </p>
 
             {/* Variants */}
             {product.variants && product.variants.length > 0 && (
               <div className="mt-5">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-700">
+                <p className="text-xs font-semibold uppercase tracking-wider text-black">
                   Chọn phiên bản (Mẫu)
                 </p>
                 <div className="mt-2 flex flex-wrap gap-2">
@@ -161,8 +164,8 @@ export function ProductDetailPage() {
                         onClick={() => setSelectedVariantId(variant.id)}
                         className={`min-h-[40px] rounded-xl border px-3.5 py-2 text-xs font-semibold transition-colors ${
                           active
-                            ? 'border-[#a52e45] bg-[#ead8b1]/25 text-[#a52e45]'
-                            : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+                            ? 'border-jt-navy bg-jt-sand/25 text-black'
+                            : 'border-jt-slate/35 bg-white text-black hover:bg-jt-sand/15'
                         }`}
                       >
                         {variant.label}
@@ -175,23 +178,23 @@ export function ProductDetailPage() {
 
             {/* Quantity & Add to Cart */}
             <div className="mt-6 flex flex-wrap items-center gap-3">
-              <div className="inline-flex items-center rounded-xl border border-slate-300 bg-white">
+              <div className="inline-flex items-center rounded-xl border border-jt-slate/35 bg-white">
                 <button
                   type="button"
                   aria-label="Giảm số lượng"
                   onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                  className="flex h-11 w-11 items-center justify-center text-slate-700 hover:bg-slate-50"
+                  className="flex h-11 w-11 items-center justify-center text-black hover:bg-jt-sand/15"
                 >
                   <Minus className="h-4 w-4" />
                 </button>
-                <span className="min-w-10 text-center text-sm font-bold text-slate-900 tabular-nums">
+                <span className="min-w-10 text-center text-sm font-bold text-black tabular-nums">
                   {quantity}
                 </span>
                 <button
                   type="button"
                   aria-label="Tăng số lượng"
                   onClick={() => setQuantity((q) => q + 1)}
-                  className="flex h-11 w-11 items-center justify-center text-slate-700 hover:bg-slate-50"
+                  className="flex h-11 w-11 items-center justify-center text-black hover:bg-jt-sand/15"
                 >
                   <Plus className="h-4 w-4" />
                 </button>
@@ -200,7 +203,7 @@ export function ProductDetailPage() {
               <button
                 type="button"
                 onClick={handleAddToCart}
-                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-[#a52e45] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#8c2438]"
+                className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-jt-navy px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-jt-terracotta"
               >
                 <ShoppingCart className="h-4 w-4" aria-hidden="true" />
                 Thêm vào giỏ hàng (Mẫu)
@@ -208,12 +211,12 @@ export function ProductDetailPage() {
             </div>
 
             {/* Warranty placeholder */}
-            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-xs text-slate-600">
-              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" aria-hidden="true" />
+            <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-jt-slate/25 bg-jt-sand/15 p-3.5 text-xs text-jt-slate">
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-jt-slate" aria-hidden="true" />
               <p>{product.warrantyPlaceholder}</p>
             </div>
 
-            <p className="mt-4 text-sm leading-relaxed text-slate-700">
+            <p className="mt-4 text-sm leading-relaxed text-black">
               {product.description}
             </p>
           </div>
@@ -222,43 +225,43 @@ export function ProductDetailPage() {
 
       {/* Specs & Sample Reviews */}
       <div className="mt-10 grid gap-8 lg:grid-cols-12">
-        <section className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="font-display text-lg font-bold text-slate-900">
+        <section className="lg:col-span-6 rounded-2xl border border-jt-slate/25 bg-white p-6">
+          <h2 className="font-display text-lg font-bold text-black">
             Thông số kỹ thuật (Minh họa)
           </h2>
-          <dl className="mt-4 divide-y divide-slate-100 text-sm">
+          <dl className="mt-4 divide-y divide-jt-slate/10 text-sm">
             {Object.entries(product.specs).map(([key, value]) => (
               <div key={key} className="grid grid-cols-2 gap-4 py-2.5">
-                <dt className="font-medium text-slate-600">{key}</dt>
-                <dd className="font-semibold text-slate-900">{value}</dd>
+                <dt className="font-medium text-jt-slate">{key}</dt>
+                <dd className="font-semibold text-black">{value}</dd>
               </div>
             ))}
           </dl>
         </section>
 
-        <section className="lg:col-span-6 rounded-2xl border border-slate-200 bg-white p-6">
-          <h2 className="font-display text-lg font-bold text-slate-900">
+        <section className="lg:col-span-6 rounded-2xl border border-jt-slate/25 bg-white p-6">
+          <h2 className="font-display text-lg font-bold text-black">
             Đánh giá mẫu từ người dùng
           </h2>
-          <p className="mt-1 text-xs text-slate-500">
+          <p className="mt-1 text-xs text-jt-slate">
             Nội dung nhận xét bên dưới là dữ liệu mẫu phục vụ minh họa bố cục.
           </p>
           <div className="mt-4 space-y-4">
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <div className="rounded-xl border border-jt-slate/10 bg-jt-sand/15 p-4">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-900">Minh Quân (Sinh viên IT — Mẫu)</span>
-                <span className="font-semibold text-[#bf5c45]">5.0 / 5</span>
+                <span className="font-bold text-black">Minh Quân (Sinh viên IT — Mẫu)</span>
+                <span className="font-semibold text-jt-terracotta">5.0 / 5</span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-jt-slate">
                 Thông số rõ ràng, dễ đối chiếu với nhu cầu học tập và lập trình hằng ngày.
               </p>
             </div>
-            <div className="rounded-xl border border-slate-100 bg-slate-50 p-4">
+            <div className="rounded-xl border border-jt-slate/10 bg-jt-sand/15 p-4">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-bold text-slate-900">Lan Anh (Nhân viên văn phòng — Mẫu)</span>
-                <span className="font-semibold text-[#bf5c45]">4.8 / 5</span>
+                <span className="font-bold text-black">Lan Anh (Nhân viên văn phòng — Mẫu)</span>
+                <span className="font-semibold text-jt-terracotta">4.8 / 5</span>
               </div>
-              <p className="mt-1.5 text-xs leading-relaxed text-slate-600">
+              <p className="mt-1.5 text-xs leading-relaxed text-jt-slate">
                 Giao diện chọn phiên bản trực quan, dễ xem giá và kiểm tra nhanh trước khi đặt.
               </p>
             </div>
@@ -269,7 +272,7 @@ export function ProductDetailPage() {
       {/* Related Products */}
       {related.length > 0 && (
         <section className="mt-12">
-          <h2 className="font-display text-xl font-bold text-slate-900">
+          <h2 className="font-display text-xl font-bold text-black">
             Sản phẩm liên quan (Mẫu)
           </h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">

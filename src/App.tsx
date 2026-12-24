@@ -25,9 +25,9 @@ function AppShell() {
   const isHome = pathname === '/'
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#F8FAFC] text-[#2b5278]">
+    <div className="flex min-h-screen flex-col bg-white text-black">
       <Header />
-      <main className={`flex-1 ${isHome ? '' : 'pt-20 lg:pt-24'}`}>
+      <main className={`flex-1 ${isHome ? '' : 'pt-[72px]'}`}>
         <Routes>
           <Route path="/" element={<HomePage />} />
           <Route path="/linh-kien-pc" element={<CatalogPage mode="pc-parts" />} />
