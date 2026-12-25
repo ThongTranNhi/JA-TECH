@@ -5,6 +5,7 @@ import type { Product } from '../data/products'
 import { getCategoryName } from '../data/products'
 import { calcDiscountPercent, formatVnd } from '../utils/format'
 import { useCart } from '../hooks/useCart'
+import { ProductCutoutImage } from './ProductCutoutImage'
 
 interface ProductCardProps {
   product: Product
@@ -38,7 +39,7 @@ export function ProductCard({ product }: ProductCardProps) {
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-jt-slate/25 bg-white transition-colors duration-150 hover:border-jt-terracotta hover:shadow-md motion-reduce:transition-none">
       <Link
         to={`/san-pham/${product.id}`}
-        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-jt-slate/15 bg-jt-sand-soft p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
+        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-jt-slate/15 bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
       >
         {(hasDeal || hasBestseller || hasNew) && (
           <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex flex-wrap gap-1">
@@ -65,10 +66,9 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.brand}
           </div>
         ) : (
-          <img
+          <ProductCutoutImage
             src={product.image}
             alt={product.name}
-            loading="lazy"
             onError={() => setImgError(true)}
             className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />

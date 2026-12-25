@@ -1,0 +1,4 @@
+"brand","type","name","priceVND","retailer","productUrl","imageFile","sha256"
+"JATech Wear","Demo seed — smartwatch","Đồng hồ thông minh Series 10 Olive Sport","9490000","Local catalog seed (demo)","src/data/catalogExpansion.ts#JATech Wear-1","01-demo-ng-h-th-ng-minh-Series-10-Olive-Sport.webp","1F2FE520BDE171F189A4812CD03D97153AD2206036A05D24FE7C16BDD495DA5A"
+"JATech Wear","Demo seed — smartwatch","Đồng hồ thông minh Series 10 Starlight","9490000","Local catalog seed (demo)","src/data/catalogExpansion.ts#JATech Wear-2","02-demo-ng-h-th-ng-minh-Series-10-Starlight.webp","6D9F8C4BB6FAD8A4900D20E37D2C07C7EC3DCAF028ED592D22D04399E410E8BD"
+"JATech Wear","Demo seed — smartwatch","Đồng hồ thông minh Fit 4 Active Black","2290000","Local catalog seed (demo)","src/data/catalogExpansion.ts#JATech Wear-3","03-demo-ng-h-th-ng-minh-Fit-4-Active-Black.webp","B5110C429639BCA3951581EDE8379683315BF8C1CF8B29F5E977BD98F9266594"

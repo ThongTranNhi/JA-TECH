@@ -22,6 +22,36 @@ interface CatalogPageProps {
 }
 
 type SortOption = 'relevant' | 'price-asc' | 'price-desc' | 'popular'
+
+const CATEGORY_SPEC_PRIORITY: Record<string, string[]> = {
+  laptop: ['CPU', 'GPU', 'RAM', 'SSD', 'Màn hình', 'Trọng lượng'],
+  cpu: ['Socket', 'Số nhân / luồng', 'Số nhân', 'Xung nhịp', 'TDP', 'Bộ nhớ đệm'],
+  gpu: ['VRAM', 'Bộ nhớ', 'Nguồn đề xuất', 'Khuyến nghị nguồn', 'Cổng xuất hình'],
+  mainboard: ['Socket', 'Chipset', 'Chuẩn RAM', 'RAM', 'Kích thước', 'Form'],
+  ram: ['Chuẩn RAM', 'Chuẩn', 'Dung lượng', 'Bus', 'Tốc độ'],
+  storage: ['Dung lượng', 'Chuẩn', 'Chuẩn giao tiếp', 'Form', 'Tốc độ đọc'],
+  'psu-case-cooling': ['Công suất', 'Chuẩn hiệu suất', 'Chuẩn', 'Loại tản', 'Hỗ trợ Mainboard'],
+  monitor: ['Kích thước', 'Độ phân giải', 'Tần số quét', 'Tấm nền'],
+  peripherals: ['Kết nối', 'Cảm biến', 'DPI', 'Layout', 'Switch'],
+  'pc-gaming': ['CPU', 'GPU', 'RAM', 'SSD'],
+  smartwatch: ['Màn hình', 'Thời lượng pin', 'Pin', 'Kháng nước', 'Kết nối'],
+  smartglasses: ['Hiển thị', 'Âm thanh', 'Kết nối', 'Trọng lượng'],
+}
+
+const CATEGORY_KEYWORD_PLACEHOLDER: Record<string, string> = {
+  laptop: 'VD: RTX 4060, Core i7, 16GB, OLED...',
+  cpu: 'VD: LGA1700, AM5, X3D, 65W...',
+  gpu: 'VD: RTX 4070, 12GB, DLSS 3...',
+  mainboard: 'VD: B760, Z790, AM5, WiFi...',
+  ram: 'VD: DDR5, 6000MHz, 32GB, RGB...',
+  storage: 'VD: NVMe, Gen4, 1TB, 2TB...',
+  'psu-case-cooling': 'VD: 750W, 80 Plus Gold, AIO 360...',
+  monitor: 'VD: 27 inch, 180Hz, IPS, OLED...',
+  peripherals: 'VD: Wireless, Hotswap, 8K, Silent...',
+  'pc-gaming': 'VD: RTX 4060, Ryzen 5, 16GB...',
+  smartwatch: 'VD: AMOLED, GPS, 5ATM...',
+  smartglasses: 'VD: Micro-OLED, AI, Bluetooth...',
+}
 type PriceRange = 'all' | 'under-3m' | '3m-10m' | '10m-25m' | 'over-25m'
 
 const PRICE_OPTIONS: { id: PriceRange; label: string }[] = [
@@ -52,11 +82,14 @@ export function CatalogPage({ mode }: CatalogPageProps) {
   const [selectedNeed, setSelectedNeed] = useState<string>(initialNeed)
   const [selectedBrand, setSelectedBrand] = useState<string>('all')
   const [priceRange, setPriceRange] = useState<PriceRange>('all')
+  const [customPrice, setCustomPrice] = useState<[number, number] | null>(null)
+  const [selectedSpecs, setSelectedSpecs] = useState<Record<string, string>>({})
+  const [expandedLists, setExpandedLists] = useState<Record<string, boolean>>({})
   const [specKeyword, setSpecKeyword] = useState<string>(initialQuery)
   const [sortBy, setSortBy] = useState<SortOption>('relevant')
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
 
-  const [openGroups, setOpenGroups] = useState({
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     keyword: true,
     category: true,
     brand: true,
@@ -96,15 +129,22 @@ export function CatalogPage({ mode }: CatalogPageProps) {
     return PRODUCTS
   }, [mode, initialGroup])
 
-  const availableCategories = useMemo(() => {
-    const ids = new Set(baseProducts.map((p) => p.category))
-    return CATEGORIES.filter((c) => ids.has(c.id))
-  }, [baseProducts])
-
   const categoryScopedProducts = useMemo(() => {
-    if (selectedCategory === 'all') return baseProducts
-    return baseProducts.filter((p) => p.category === selectedCategory)
-  }, [baseProducts, selectedCategory])
+    const kw = specKeyword.trim().toLowerCase()
+    return baseProducts.filter((p) => {
+      if (selectedCategory !== 'all' && p.category !== selectedCategory) return false
+      if (kw) {
+        const specValues = Object.values(p.specs).join(' ').toLowerCase()
+        const match =
+          p.name.toLowerCase().includes(kw) ||
+          p.brand.toLowerCase().includes(kw) ||
+          p.shortSpec.toLowerCase().includes(kw) ||
+          specValues.includes(kw)
+        if (!match) return false
+      }
+      return true
+    })
+  }, [baseProducts, selectedCategory, specKeyword])
 
   const availableBrands = useMemo(() => {
     const counts = new Map<string, number>()
@@ -115,14 +155,6 @@ export function CatalogPage({ mode }: CatalogPageProps) {
       .sort((a, b) => a[0].localeCompare(b[0]))
       .map(([brand, count]) => ({ brand, count }))
   }, [categoryScopedProducts])
-
-  const categoryCounts = useMemo(() => {
-    const counts = new Map<string, number>()
-    for (const p of baseProducts) {
-      counts.set(p.category, (counts.get(p.category) ?? 0) + 1)
-    }
-    return counts
-  }, [baseProducts])
 
   const needCounts = useMemo(() => {
     const counts = new Map<string, number>()
@@ -145,6 +177,58 @@ export function CatalogPage({ mode }: CatalogPageProps) {
     return counts
   }, [categoryScopedProducts])
 
+  const priceBounds = useMemo(() => {
+    if (categoryScopedProducts.length === 0) return { min: 0, max: 100000000 }
+    let min = Infinity
+    let max = 0
+    for (const p of categoryScopedProducts) {
+      if (p.price < min) min = p.price
+      if (p.price > max) max = p.price
+    }
+    const minStep = Math.floor(min / 100000) * 100000
+    const maxStep = Math.ceil(max / 100000) * 100000
+    return { min: minStep, max: Math.max(maxStep, minStep + 100000) }
+  }, [categoryScopedProducts])
+
+  const activeMinPrice = customPrice ? customPrice[0] : priceBounds.min
+  const activeMaxPrice = customPrice ? customPrice[1] : priceBounds.max
+
+  // Nhóm lọc thông số kỹ thuật động theo dữ liệu thực tế và ưu tiên theo từng loại sản phẩm
+  const dynamicSpecGroups = useMemo(() => {
+    const keyMap = new Map<string, Map<string, number>>()
+    for (const p of categoryScopedProducts) {
+      for (const [rawKey, rawVal] of Object.entries(p.specs)) {
+        const key = rawKey.trim()
+        const val = rawVal.trim()
+        if (!key || !val) continue
+        if (!keyMap.has(key)) keyMap.set(key, new Map())
+        const valMap = keyMap.get(key)!
+        valMap.set(val, (valMap.get(val) ?? 0) + 1)
+      }
+    }
+
+    const priorityList =
+      selectedCategory !== 'all' ? (CATEGORY_SPEC_PRIORITY[selectedCategory] ?? []) : []
+
+    return Array.from(keyMap.entries())
+      .map(([key, valMap]) => {
+        const total = Array.from(valMap.values()).reduce((a, b) => a + b, 0)
+        const options = Array.from(valMap.entries())
+          .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+          .map(([value, count]) => ({ value, count }))
+        const prioIdx = priorityList.findIndex((p) => p.toLowerCase() === key.toLowerCase())
+        return { key, total, options, prioIdx }
+      })
+      .filter((g) => g.options.length >= 2 && g.options.length <= 24 && g.total >= 2)
+      .sort((a, b) => {
+        if (a.prioIdx !== -1 && b.prioIdx !== -1) return a.prioIdx - b.prioIdx
+        if (a.prioIdx !== -1) return -1
+        if (b.prioIdx !== -1) return 1
+        return b.total - a.total
+      })
+      .slice(0, 5)
+  }, [categoryScopedProducts, selectedCategory])
+
   // Chip lọc nhanh cho CPU (lấy trực tiếp từ Socket trong specs hiện có)
   const cpuSocketChips = useMemo(() => {
     if (selectedCategory !== 'cpu') return []
@@ -159,11 +243,20 @@ export function CatalogPage({ mode }: CatalogPageProps) {
 
   const filteredProducts = useMemo(() => {
     const kw = specKeyword.trim().toLowerCase()
+    const activeSpecEntries = Object.entries(selectedSpecs).filter(([, v]) => v && v !== 'all')
     const list = baseProducts.filter((p) => {
       if (selectedCategory !== 'all' && p.category !== selectedCategory) return false
       if (selectedNeed !== 'all' && !p.needs.includes(selectedNeed as NeedId)) return false
       if (selectedBrand !== 'all' && p.brand !== selectedBrand) return false
-      if (!matchesPriceRange(p.price, priceRange)) return false
+      if (customPrice) {
+        if (p.price < customPrice[0] || p.price > customPrice[1]) return false
+      } else if (!matchesPriceRange(p.price, priceRange)) {
+        return false
+      }
+
+      for (const [specKey, specVal] of activeSpecEntries) {
+        if (p.specs[specKey]?.trim() !== specVal) return false
+      }
 
       if (kw) {
         const specValues = Object.values(p.specs).join(' ').toLowerCase()
@@ -188,7 +281,17 @@ export function CatalogPage({ mode }: CatalogPageProps) {
       return [...list].sort((a, b) => b.reviewCount - a.reviewCount)
     }
     return list
-  }, [baseProducts, selectedCategory, selectedNeed, selectedBrand, priceRange, specKeyword, sortBy])
+  }, [
+    baseProducts,
+    selectedCategory,
+    selectedNeed,
+    selectedBrand,
+    priceRange,
+    customPrice,
+    selectedSpecs,
+    specKeyword,
+    sortBy,
+  ])
 
   function syncUrlParams(next: { category?: string; need?: string; q?: string }) {
     const params = new URLSearchParams(searchParams)
@@ -210,6 +313,8 @@ export function CatalogPage({ mode }: CatalogPageProps) {
   function handleCategoryChange(nextCategory: string) {
     setSelectedCategory(nextCategory)
     setSelectedBrand('all')
+    setSelectedSpecs({})
+    setCustomPrice(null)
     syncUrlParams({ category: nextCategory })
   }
 
@@ -228,13 +333,15 @@ export function CatalogPage({ mode }: CatalogPageProps) {
     setSelectedNeed('all')
     setSelectedBrand('all')
     setPriceRange('all')
+    setCustomPrice(null)
+    setSelectedSpecs({})
     setSpecKeyword('')
     setSortBy('relevant')
     setSearchParams({}, { replace: true })
   }
 
-  function toggleGroup(key: keyof typeof openGroups) {
-    setOpenGroups((prev) => ({ ...prev, [key]: !prev[key] }))
+  function toggleGroup(key: string) {
+    setOpenGroups((prev) => ({ ...prev, [key]: !(prev[key] ?? true) }))
   }
 
   const activeCategoryMeta =
@@ -261,11 +368,14 @@ export function CatalogPage({ mode }: CatalogPageProps) {
         ? 'Lọc theo nhu cầu học tập/làm việc từ xa, thương hiệu, mức giá mẫu và thông số kỹ thuật.'
         : 'Tìm kiếm trên toàn bộ danh mục sản phẩm mẫu tại JATech.'
 
+  const activeSpecCount = Object.values(selectedSpecs).filter((v) => v && v !== 'all').length
+
   const activeFilterCount =
     (selectedCategory !== 'all' ? 1 : 0) +
     (selectedNeed !== 'all' ? 1 : 0) +
     (selectedBrand !== 'all' ? 1 : 0) +
-    (priceRange !== 'all' ? 1 : 0) +
+    (priceRange !== 'all' || customPrice !== null ? 1 : 0) +
+    activeSpecCount +
     (specKeyword.trim() ? 1 : 0)
 
   const activeChips: { key: string; label: string; onClear: () => void }[] = []
@@ -291,12 +401,31 @@ export function CatalogPage({ mode }: CatalogPageProps) {
       onClear: () => handleNeedChange('all'),
     })
   }
-  if (priceRange !== 'all') {
+  if (customPrice) {
+    activeChips.push({
+      key: 'custom-price',
+      label: `Giá: ${(customPrice[0] / 1000).toLocaleString('vi-VN')}.000đ – ${(customPrice[1] / 1000).toLocaleString('vi-VN')}.000đ`,
+      onClear: () => setCustomPrice(null),
+    })
+  } else if (priceRange !== 'all') {
     const priceMeta = PRICE_OPTIONS.find((p) => p.id === priceRange)
     activeChips.push({
       key: 'price',
       label: `Giá: ${priceMeta?.label ?? priceRange}`,
       onClear: () => setPriceRange('all'),
+    })
+  }
+  for (const [specKey, specVal] of Object.entries(selectedSpecs)) {
+    if (!specVal || specVal === 'all') continue
+    activeChips.push({
+      key: `spec-${specKey}`,
+      label: `${specKey}: ${specVal}`,
+      onClear: () =>
+        setSelectedSpecs((prev) => {
+          const next = { ...prev }
+          delete next[specKey]
+          return next
+        }),
     })
   }
   if (specKeyword.trim()) {
@@ -308,7 +437,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
   }
 
   const filterSidebarContent = (
-    <div className="divide-y divide-jt-slate/35">
+    <div className="divide-y divide-jt-slate/15">
       {/* Từ khóa / thông số */}
       <div className="py-3.5 first:pt-0">
         <button
@@ -339,7 +468,10 @@ export function CatalogPage({ mode }: CatalogPageProps) {
                 type="text"
                 value={specKeyword}
                 onChange={(e) => handleKeywordChange(e.target.value)}
-                placeholder="VD: LGA1700, AM5, DDR5..."
+                placeholder={
+                  (selectedCategory !== 'all' && CATEGORY_KEYWORD_PLACEHOLDER[selectedCategory]) ||
+                  'VD: RTX 4060, LGA1700, AM5, DDR5...'
+                }
                 className="h-9 w-full rounded-lg border border-jt-slate/35 bg-white pl-9 pr-8 text-xs text-black placeholder:text-jt-slate/70 focus:border-jt-navy focus:bg-white focus:outline-none"
               />
               {specKeyword && (
@@ -357,148 +489,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
         )}
       </div>
 
-      {/* Loại sản phẩm */}
-      <div className="py-3.5">
-        <button
-          type="button"
-          aria-expanded={openGroups.category}
-          onClick={() => toggleGroup('category')}
-          className="flex w-full items-center justify-between text-left text-sm font-bold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-navy"
-        >
-          <span>Loại sản phẩm</span>
-          <ChevronDown
-            className={`h-4 w-4 text-jt-slate transition-transform motion-reduce:transition-none ${openGroups.category ? 'rotate-180' : ''
-              }`}
-            aria-hidden="true"
-          />
-        </button>
-        {openGroups.category && (
-          <div className="mt-2.5 space-y-1.5" role="radiogroup" aria-label="Loại sản phẩm">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={selectedCategory === 'all'}
-              onClick={() => handleCategoryChange('all')}
-              className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs transition-colors hover:bg-jt-sand/15 focus-visible:outline-2 focus-visible:outline-jt-navy"
-            >
-              <span className="flex items-center gap-2 font-medium text-black">
-                <span
-                  aria-hidden="true"
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${selectedCategory === 'all'
-                    ? 'border-jt-burgundy bg-jt-burgundy text-white'
-                    : 'border-jt-slate/35 bg-white'
-                    }`}
-                >
-                  {selectedCategory === 'all' && <Check className="h-3 w-3 stroke-[3]" />}
-                </span>
-                Tất cả loại
-              </span>
-              <span className="text-[11px] text-jt-slate/70 tabular-nums">{baseProducts.length}</span>
-            </button>
-            {availableCategories.map((c) => {
-              const checked = selectedCategory === c.id
-              const count = categoryCounts.get(c.id) ?? 0
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  onClick={() => handleCategoryChange(c.id)}
-                  className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs transition-colors hover:bg-jt-sand/15 focus-visible:outline-2 focus-visible:outline-jt-navy"
-                >
-                  <span className="flex items-center gap-2 font-medium text-black">
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${checked
-                        ? 'border-jt-burgundy bg-jt-burgundy text-white'
-                        : 'border-jt-slate/35 bg-white'
-                        }`}
-                    >
-                      {checked && <Check className="h-3 w-3 stroke-[3]" />}
-                    </span>
-                    <span className="truncate">{c.shortName}</span>
-                  </span>
-                  <span className="text-[11px] text-jt-slate/70 tabular-nums">{count}</span>
-                </button>
-              )
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Thương hiệu */}
-      <div className="py-3.5">
-        <button
-          type="button"
-          aria-expanded={openGroups.brand}
-          onClick={() => toggleGroup('brand')}
-          className="flex w-full items-center justify-between text-left text-sm font-bold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-navy"
-        >
-          <span>Thương hiệu</span>
-          <ChevronDown
-            className={`h-4 w-4 text-jt-slate transition-transform motion-reduce:transition-none ${openGroups.brand ? 'rotate-180' : ''
-              }`}
-            aria-hidden="true"
-          />
-        </button>
-        {openGroups.brand && (
-          <div className="mt-2.5 max-h-56 space-y-1.5 overflow-y-auto pr-1" role="radiogroup" aria-label="Thương hiệu">
-            <button
-              type="button"
-              role="radio"
-              aria-checked={selectedBrand === 'all'}
-              onClick={() => setSelectedBrand('all')}
-              className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs transition-colors hover:bg-jt-sand/15 focus-visible:outline-2 focus-visible:outline-jt-navy"
-            >
-              <span className="flex items-center gap-2 font-medium text-black">
-                <span
-                  aria-hidden="true"
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${selectedBrand === 'all'
-                    ? 'border-jt-burgundy bg-jt-burgundy text-white'
-                    : 'border-jt-slate/35 bg-white'
-                    }`}
-                >
-                  {selectedBrand === 'all' && <Check className="h-3 w-3 stroke-[3]" />}
-                </span>
-                Tất cả hãng
-              </span>
-              <span className="text-[11px] text-jt-slate/70 tabular-nums">
-                {categoryScopedProducts.length}
-              </span>
-            </button>
-            {availableBrands.map(({ brand, count }) => {
-              const checked = selectedBrand === brand
-              return (
-                <button
-                  key={brand}
-                  type="button"
-                  role="radio"
-                  aria-checked={checked}
-                  onClick={() => setSelectedBrand(brand)}
-                  className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs transition-colors hover:bg-jt-sand/15 focus-visible:outline-2 focus-visible:outline-jt-navy"
-                >
-                  <span className="flex items-center gap-2 font-medium text-black">
-                    <span
-                      aria-hidden="true"
-                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${checked
-                        ? 'border-jt-burgundy bg-jt-burgundy text-white'
-                        : 'border-jt-slate/35 bg-white'
-                        }`}
-                    >
-                      {checked && <Check className="h-3 w-3 stroke-[3]" />}
-                    </span>
-                    <span className="truncate">{brand}</span>
-                  </span>
-                  <span className="text-[11px] text-jt-slate/70 tabular-nums">{count}</span>
-                </button>
-              )
-            })}
-          </div>
-        )}
-      </div>
-
-      {/* Khoảng giá (Mẫu) */}
+      {/* Khoảng giá (Mẫu + Nhập/kéo khoảng giá) */}
       <div className="py-3.5">
         <button
           type="button"
@@ -506,7 +497,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
           onClick={() => toggleGroup('price')}
           className="flex w-full items-center justify-between text-left text-sm font-bold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-navy"
         >
-          <span>Khoảng giá (Mẫu)</span>
+          <span>Khoảng giá</span>
           <ChevronDown
             className={`h-4 w-4 text-jt-slate transition-transform motion-reduce:transition-none ${openGroups.price ? 'rotate-180' : ''
               }`}
@@ -514,38 +505,224 @@ export function CatalogPage({ mode }: CatalogPageProps) {
           />
         </button>
         {openGroups.price && (
-          <div className="mt-2.5 space-y-1.5" role="radiogroup" aria-label="Khoảng giá">
-            {PRICE_OPTIONS.map((opt) => {
-              const checked = priceRange === opt.id
-              const count = priceCounts.get(opt.id) ?? 0
-              return (
+          <div className="mt-2.5">
+            <div className="space-y-1.5" role="radiogroup" aria-label="Khoảng giá">
+              {PRICE_OPTIONS.map((opt) => {
+                const checked = !customPrice && priceRange === opt.id
+                const count = priceCounts.get(opt.id) ?? 0
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={checked}
+                    onClick={() => {
+                      setCustomPrice(null)
+                      setPriceRange(opt.id)
+                    }}
+                    className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs transition-colors hover:bg-jt-slate/10 focus-visible:outline-2 focus-visible:outline-jt-navy"
+                  >
+                    <span className="flex items-center gap-2 font-medium text-black">
+                      <span
+                        aria-hidden="true"
+                        className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${checked
+                          ? 'border-jt-burgundy bg-jt-burgundy text-white'
+                          : 'border-jt-slate/35 bg-white'
+                          }`}
+                      >
+                        {checked && <Check className="h-3 w-3 stroke-[3]" />}
+                      </span>
+                      {opt.label}
+                    </span>
+                    <span className="text-[11px] text-jt-slate/70 tabular-nums">{count}</span>
+                  </button>
+                )
+              })}
+            </div>
+
+            <p className="mt-3 text-[11px] font-medium text-jt-slate">
+              Hoặc nhập khoảng giá phù hợp với bạn:
+            </p>
+            <div className="mt-2 flex items-center gap-1.5">
+              <label className="flex h-8 flex-1 items-center rounded-md border border-jt-slate/30 bg-white px-2 focus-within:border-jt-navy">
+                <input
+                  type="number"
+                  min={Math.round(priceBounds.min / 1000)}
+                  max={Math.round(activeMaxPrice / 1000)}
+                  step={100}
+                  value={Math.round(activeMinPrice / 1000)}
+                  onChange={(e) => {
+                    const val = Math.max(priceBounds.min, (Number(e.target.value) || 0) * 1000)
+                    setPriceRange('all')
+                    setCustomPrice([Math.min(val, activeMaxPrice), activeMaxPrice])
+                  }}
+                  aria-label="Giá tối thiểu (nghìn đồng)"
+                  className="w-full min-w-0 bg-transparent text-right text-xs font-medium text-black outline-none tabular-nums"
+                />
+                <span className="ml-0.5 shrink-0 text-[11px] text-jt-slate">.000đ</span>
+              </label>
+              <span className="text-xs font-semibold text-jt-slate">~</span>
+              <label className="flex h-8 flex-1 items-center rounded-md border border-jt-slate/30 bg-white px-2 focus-within:border-jt-navy">
+                <input
+                  type="number"
+                  min={Math.round(activeMinPrice / 1000)}
+                  max={Math.round(priceBounds.max / 1000)}
+                  step={100}
+                  value={Math.round(activeMaxPrice / 1000)}
+                  onChange={(e) => {
+                    const val = Math.min(priceBounds.max, (Number(e.target.value) || 0) * 1000)
+                    setPriceRange('all')
+                    setCustomPrice([activeMinPrice, Math.max(val, activeMinPrice)])
+                  }}
+                  aria-label="Giá tối đa (nghìn đồng)"
+                  className="w-full min-w-0 bg-transparent text-right text-xs font-medium text-black outline-none tabular-nums"
+                />
+                <span className="ml-0.5 shrink-0 text-[11px] text-jt-slate">.000đ</span>
+              </label>
+            </div>
+            <div className="relative mt-2.5 h-5" aria-label="Thanh chọn khoảng giá">
+              <div className="absolute left-0 right-0 top-[9px] h-1 rounded-full bg-jt-slate/20" />
+              <div
+                className="absolute top-[9px] h-1 rounded-full bg-jt-burgundy"
+                style={{
+                  left: `${((activeMinPrice - priceBounds.min) / (priceBounds.max - priceBounds.min)) * 100}%`,
+                  right: `${100 - ((activeMaxPrice - priceBounds.min) / (priceBounds.max - priceBounds.min)) * 100}%`,
+                }}
+              />
+              <input
+                aria-label="Giá từ"
+                type="range"
+                min={priceBounds.min}
+                max={priceBounds.max}
+                step={100000}
+                value={activeMinPrice}
+                onChange={(e) => {
+                  const v = Number(e.target.value)
+                  setPriceRange('all')
+                  setCustomPrice([Math.min(v, activeMaxPrice - 100000), activeMaxPrice])
+                }}
+                className="pointer-events-none absolute inset-0 h-5 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-jt-burgundy [&::-webkit-slider-thumb]:bg-white"
+              />
+              <input
+                aria-label="Giá đến"
+                type="range"
+                min={priceBounds.min}
+                max={priceBounds.max}
+                step={100000}
+                value={activeMaxPrice}
+                onChange={(e) => {
+                  const v = Number(e.target.value)
+                  setPriceRange('all')
+                  setCustomPrice([activeMinPrice, Math.max(v, activeMinPrice + 100000)])
+                }}
+                className="pointer-events-none absolute inset-0 h-5 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-3.5 [&::-webkit-slider-thumb]:w-3.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-jt-burgundy [&::-webkit-slider-thumb]:bg-white"
+              />
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bộ lọc thông số kỹ thuật động theo danh mục */}
+      {dynamicSpecGroups.map((group) => {
+        const isOpen = openGroups[`spec:${group.key}`] ?? true
+        const isExpanded = expandedLists[`spec:${group.key}`] ?? false
+        const visibleOptions = isExpanded ? group.options : group.options.slice(0, 6)
+        const selectedVal = selectedSpecs[group.key] ?? 'all'
+
+        return (
+          <div key={group.key} className="py-3.5">
+            <button
+              type="button"
+              aria-expanded={isOpen}
+              onClick={() => toggleGroup(`spec:${group.key}`)}
+              className="flex w-full items-center justify-between text-left text-sm font-bold text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-navy"
+            >
+              <span>{group.key}</span>
+              <ChevronDown
+                className={`h-4 w-4 text-jt-slate transition-transform motion-reduce:transition-none ${isOpen ? 'rotate-180' : ''
+                  }`}
+                aria-hidden="true"
+              />
+            </button>
+            {isOpen && (
+              <div className="mt-2.5 space-y-1.5" role="radiogroup" aria-label={group.key}>
                 <button
-                  key={opt.id}
                   type="button"
                   role="radio"
-                  aria-checked={checked}
-                  onClick={() => setPriceRange(opt.id)}
-                  className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs transition-colors hover:bg-jt-sand/15 focus-visible:outline-2 focus-visible:outline-jt-navy"
+                  aria-checked={selectedVal === 'all'}
+                  onClick={() =>
+                    setSelectedSpecs((prev) => {
+                      const next = { ...prev }
+                      delete next[group.key]
+                      return next
+                    })
+                  }
+                  className="flex w-full items-center justify-between rounded-md px-1 py-1 text-left text-xs transition-colors hover:bg-jt-slate/10 focus-visible:outline-2 focus-visible:outline-jt-navy"
                 >
                   <span className="flex items-center gap-2 font-medium text-black">
                     <span
                       aria-hidden="true"
-                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${checked
+                      className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${selectedVal === 'all'
                         ? 'border-jt-burgundy bg-jt-burgundy text-white'
                         : 'border-jt-slate/35 bg-white'
                         }`}
                     >
-                      {checked && <Check className="h-3 w-3 stroke-[3]" />}
+                      {selectedVal === 'all' && <Check className="h-3 w-3 stroke-[3]" />}
                     </span>
-                    {opt.label}
+                    Tất cả
                   </span>
-                  <span className="text-[11px] text-jt-slate/70 tabular-nums">{count}</span>
                 </button>
-              )
-            })}
+                {visibleOptions.map(({ value, count }) => {
+                  const checked = selectedVal === value
+                  return (
+                    <button
+                      key={value}
+                      type="button"
+                      role="radio"
+                      aria-checked={checked}
+                      onClick={() =>
+                        setSelectedSpecs((prev) => ({
+                          ...prev,
+                          [group.key]: checked ? 'all' : value,
+                        }))
+                      }
+                      className="flex w-full items-center justify-between gap-2 rounded-md px-1 py-1 text-left text-xs transition-colors hover:bg-jt-slate/10 focus-visible:outline-2 focus-visible:outline-jt-navy"
+                    >
+                      <span className="flex min-w-0 items-center gap-2 font-medium text-black">
+                        <span
+                          aria-hidden="true"
+                          className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border ${checked
+                            ? 'border-jt-burgundy bg-jt-burgundy text-white'
+                            : 'border-jt-slate/35 bg-white'
+                            }`}
+                        >
+                          {checked && <Check className="h-3 w-3 stroke-[3]" />}
+                        </span>
+                        <span className="truncate">{value}</span>
+                      </span>
+                      <span className="shrink-0 text-[11px] text-jt-slate/70 tabular-nums">{count}</span>
+                    </button>
+                  )
+                })}
+                {group.options.length > 6 && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setExpandedLists((prev) => ({
+                        ...prev,
+                        [`spec:${group.key}`]: !isExpanded,
+                      }))
+                    }
+                    className="mt-1 px-1 text-xs font-semibold text-jt-navy hover:text-jt-burgundy"
+                  >
+                    {isExpanded ? 'Thu gọn' : `Xem thêm (${group.options.length - 6})`}
+                  </button>
+                )}
+              </div>
+            )}
           </div>
-        )}
-      </div>
+        )
+      })}
 
       {/* Nhu cầu sử dụng */}
       <div className="py-3.5 last:pb-0">
@@ -584,7 +761,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
                 Tất cả nhu cầu
               </span>
             </button>
-            {NEEDS.map((n) => {
+            {NEEDS.filter((n) => (needCounts.get(n.id) ?? 0) > 0).map((n) => {
               const checked = selectedNeed === n.id
               const count = needCounts.get(n.id) ?? 0
               return (
@@ -649,36 +826,6 @@ export function CatalogPage({ mode }: CatalogPageProps) {
         </h1>
         <p className="mt-1 text-sm text-jt-slate">{pageSubtitle}</p>
 
-        {/* Dải chip liên kết nhanh */}
-        <div className="mt-4 flex flex-wrap items-center gap-2" aria-label="Chọn nhanh danh mục">
-          <button
-            type="button"
-            onClick={() => handleCategoryChange('all')}
-            className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-navy ${selectedCategory === 'all'
-              ? 'border-jt-burgundy bg-jt-burgundy text-white'
-              : 'border-jt-slate/25 bg-white text-black hover:border-jt-terracotta hover:text-black'
-              }`}
-          >
-            Tất cả ({baseProducts.length})
-          </button>
-          {availableCategories.map((c) => {
-            const active = selectedCategory === c.id
-            return (
-              <button
-                key={c.id}
-                type="button"
-                onClick={() => handleCategoryChange(c.id)}
-                className={`rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-navy ${active
-                  ? 'border-jt-burgundy bg-jt-burgundy text-white'
-                  : 'border-jt-slate/25 bg-white text-black hover:border-jt-terracotta hover:text-black'
-                  }`}
-              >
-                {c.shortName} ({categoryCounts.get(c.id) ?? 0})
-              </button>
-            )
-          })}
-        </div>
-
         {/* Chip lọc nhanh riêng cho CPU (Hãng + Socket từ dữ liệu hiện có) */}
         {selectedCategory === 'cpu' && (
           <div className="mt-2.5 flex flex-wrap items-center gap-1.5" aria-label="Lọc nhanh CPU theo hãng và socket">
@@ -719,8 +866,8 @@ export function CatalogPage({ mode }: CatalogPageProps) {
       <div className="mt-6 grid gap-6 lg:grid-cols-12">
         {/* 2. Panel bộ lọc bên trái (Desktop) */}
         <aside className="hidden lg:col-span-3 lg:block" aria-label="Bộ lọc tìm kiếm">
-          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overflow-hidden rounded-xl border border-jt-sand bg-jt-sand-pastel">
-            <div className="flex items-center justify-between border-b border-jt-sand bg-jt-sand-soft px-4 py-3 text-black">
+          <div className="sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto overflow-hidden rounded-xl border border-jt-slate/20 bg-white shadow-xs">
+            <div className="flex items-center justify-between border-b border-jt-slate/15 bg-white px-4 py-3 text-black">
               <h2 className="inline-flex items-center gap-2 font-display text-sm font-bold text-black">
                 <SlidersHorizontal className="h-4 w-4 text-black" aria-hidden="true" />
                 Bộ lọc tìm kiếm
@@ -729,7 +876,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-black hover:underline"
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-jt-burgundy hover:underline"
                 >
                   <FilterX className="h-3.5 w-3.5" aria-hidden="true" />
                   Xóa tất cả
@@ -743,7 +890,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
 
         {/* 3. Thanh kết quả & Lưới sản phẩm bên phải */}
         <div className="lg:col-span-9">
-          <div className="mb-4 rounded-xl border border-jt-sand bg-jt-sand-pastel px-4 py-3">
+          <div className="mb-4 rounded-xl border border-jt-slate/20 bg-white px-4 py-3 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <button

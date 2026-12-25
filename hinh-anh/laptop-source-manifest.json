@@ -1,0 +1,807 @@
+[
+  {
+    "brand": "Apple",
+    "category": "Văn phòng",
+    "name": "MacBook Air 13 inch M2 (16GB/256GB)"
+  },
+  {
+    "brand": "Apple",
+    "category": "Văn phòng",
+    "name": "MacBook Air 13 inch M3 (16GB/512GB)"
+  },
+  {
+    "brand": "Apple",
+    "category": "Văn phòng",
+    "name": "MacBook Air 15 inch M3 (16GB/512GB)"
+  },
+  {
+    "brand": "Apple",
+    "category": "Văn phòng",
+    "name": "Apple MacBook Air 13 inch (Chip M4 / M5)"
+  },
+  {
+    "brand": "Apple",
+    "category": "Văn phòng",
+    "name": "Apple MacBook Air 15 inch (Chip M4 / M5)"
+  },
+  {
+    "brand": "Apple",
+    "category": "Văn phòng",
+    "name": "MacBook Pro 14 inch M3 (16GB/512GB)"
+  },
+  {
+    "brand": "Apple",
+    "category": "Văn phòng",
+    "name": "MacBook Pro 14 inch M4 (16GB/512GB)"
+  },
+  {
+    "brand": "Apple",
+    "category": "Văn phòng",
+    "name": "Apple MacBook Pro 14 inch (Chip M5)"
+  },
+  {
+    "brand": "Apple",
+    "category": "Văn phòng",
+    "name": "MacBook Pro 14 inch M4 Pro / M5 Pro (24GB/512GB)"
+  },
+  {
+    "brand": "Apple",
+    "category": "Văn phòng",
+    "name": "MacBook Pro 16 inch M4 Pro / M5 Max (36GB/1TB)"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Văn phòng",
+    "name": "Laptop Lenovo V15 G5 IRL"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Văn phòng",
+    "name": "Lenovo IdeaPad Slim 3 14IPH11 (Core Ultra 5)"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Văn phòng",
+    "name": "Lenovo IdeaPad Slim 5 14IRH10R"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Văn phòng",
+    "name": "Lenovo IdeaPad Pro 5 16IMH9"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Văn phòng",
+    "name": "Lenovo ThinkBook 14 G7 IML"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Văn phòng",
+    "name": "Lenovo ThinkBook 16 G8 IRL"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Văn phòng",
+    "name": "Lenovo Yoga Slim 7 14IMH9"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Văn phòng",
+    "name": "Lenovo Yoga Pro 7 14ASP9"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Văn phòng",
+    "name": "Lenovo ThinkPad X1 Carbon Gen 12"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Văn phòng",
+    "name": "Lenovo ThinkPad T14 Gen 5"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Gaming",
+    "name": "Laptop Lenovo LOQ 15IRX9"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Gaming",
+    "name": "Lenovo LOQ 15ARP9 (Ryzen 7)"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Gaming",
+    "name": "Lenovo LOQ 15IAX9E"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Gaming",
+    "name": "Lenovo Legion 5 16IRX9"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Gaming",
+    "name": "Lenovo Legion Slim 5 16AHP9"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Gaming",
+    "name": "Lenovo Legion Pro 5 16IRX9"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Gaming",
+    "name": "Lenovo Legion Pro 5 R9000P"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Gaming",
+    "name": "Lenovo Legion 7 16IRX9"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Gaming",
+    "name": "Lenovo Legion Pro 7 16IRX9H"
+  },
+  {
+    "brand": "Lenovo",
+    "category": "Gaming",
+    "name": "Lenovo Legion 9 16IRX9"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Văn phòng",
+    "name": "Laptop ASUS Vivobook 16 (X1607CA)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Văn phòng",
+    "name": "ASUS Vivobook S 14 OLED (S5406MA)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Văn phòng",
+    "name": "ASUS Vivobook S 16 (S3607VA)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Văn phòng",
+    "name": "ASUS Zenbook 14 OLED (UX3405MA)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Văn phòng",
+    "name": "ASUS Zenbook S 14 (UX5406SA)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Văn phòng",
+    "name": "ASUS Zenbook S 16 (UM5606WA)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Văn phòng",
+    "name": "ASUS Zenbook Duo (UX8406MA)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Văn phòng",
+    "name": "ASUS ExpertBook P1 (P1403CVA)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Văn phòng",
+    "name": "Laptop ASUS ExpertBook P5 (P5405CSA)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Văn phòng",
+    "name": "ASUS ProArt P16 (H7606WV)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Gaming",
+    "name": "ASUS TUF Gaming F15 (FX507ZC4)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Gaming",
+    "name": "ASUS TUF Gaming A15 (FA507NV)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Gaming",
+    "name": "ASUS TUF Gaming A14 (FA401WV)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Gaming",
+    "name": "ASUS TUF Gaming F16 (FX607JV)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Gaming",
+    "name": "ASUS ROG Strix G16 (G614JV)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Gaming",
+    "name": "ASUS ROG Strix G18 (G814JIR)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Gaming",
+    "name": "ASUS ROG Zephyrus G14 (GA403UV)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Gaming",
+    "name": "ASUS ROG Zephyrus G16 (GU605CX)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Gaming",
+    "name": "ASUS ROG Strix SCAR 16 (G634JZR)"
+  },
+  {
+    "brand": "ASUS",
+    "category": "Gaming",
+    "name": "ASUS ROG Strix SCAR 18 (G834JYR)"
+  },
+  {
+    "brand": "Dell",
+    "category": "Văn phòng",
+    "name": "Dell 15 DC15250 (Core i5)"
+  },
+  {
+    "brand": "Dell",
+    "category": "Văn phòng",
+    "name": "Dell Inspiron 14 5440"
+  },
+  {
+    "brand": "Dell",
+    "category": "Văn phòng",
+    "name": "Dell Inspiron 16 5640"
+  },
+  {
+    "brand": "Dell",
+    "category": "Văn phòng",
+    "name": "Dell Vostro 16 5640"
+  },
+  {
+    "brand": "Dell",
+    "category": "Văn phòng",
+    "name": "Dell Latitude 3450"
+  },
+  {
+    "brand": "Dell",
+    "category": "Văn phòng",
+    "name": "Dell Latitude 5450"
+  },
+  {
+    "brand": "Dell",
+    "category": "Văn phòng",
+    "name": "Dell Latitude 7450 2-in-1"
+  },
+  {
+    "brand": "Dell",
+    "category": "Văn phòng",
+    "name": "Dell XPS 13 9340"
+  },
+  {
+    "brand": "Dell",
+    "category": "Văn phòng",
+    "name": "Dell XPS 14 9440"
+  },
+  {
+    "brand": "Dell",
+    "category": "Văn phòng",
+    "name": "Dell XPS 16 9640"
+  },
+  {
+    "brand": "Dell",
+    "category": "Gaming",
+    "name": "Laptop Dell Gaming G15 5515"
+  },
+  {
+    "brand": "Dell",
+    "category": "Gaming",
+    "name": "Dell Gaming G15 5530"
+  },
+  {
+    "brand": "Dell",
+    "category": "Gaming",
+    "name": "Dell Gaming G16 7630"
+  },
+  {
+    "brand": "Dell",
+    "category": "Gaming",
+    "name": "Dell Alienware m16 R1"
+  },
+  {
+    "brand": "Dell",
+    "category": "Gaming",
+    "name": "Dell Alienware m16 R2"
+  },
+  {
+    "brand": "Dell",
+    "category": "Gaming",
+    "name": "Dell Alienware x14 R2"
+  },
+  {
+    "brand": "Dell",
+    "category": "Gaming",
+    "name": "Dell Alienware x16 R1"
+  },
+  {
+    "brand": "Dell",
+    "category": "Gaming",
+    "name": "Dell Alienware x16 R2"
+  },
+  {
+    "brand": "Dell",
+    "category": "Gaming",
+    "name": "Dell Alienware m18 R1"
+  },
+  {
+    "brand": "Dell",
+    "category": "Gaming",
+    "name": "Dell Alienware m18 R2"
+  },
+  {
+    "brand": "HP",
+    "category": "Văn phòng",
+    "name": "HP 240R G10 (Core 5 120U)"
+  },
+  {
+    "brand": "HP",
+    "category": "Văn phòng",
+    "name": "HP Pavilion 15-eg3091TU"
+  },
+  {
+    "brand": "HP",
+    "category": "Văn phòng",
+    "name": "HP Pavilion Plus 14-ew1004TU"
+  },
+  {
+    "brand": "HP",
+    "category": "Văn phòng",
+    "name": "HP Envy x360 14-fc0085TU"
+  },
+  {
+    "brand": "HP",
+    "category": "Văn phòng",
+    "name": "HP OmniBook 5 16"
+  },
+  {
+    "brand": "HP",
+    "category": "Văn phòng",
+    "name": "HP OmniBook X 14-fe0000"
+  },
+  {
+    "brand": "HP",
+    "category": "Văn phòng",
+    "name": "HP OmniBook Ultra Flip 14"
+  },
+  {
+    "brand": "HP",
+    "category": "Văn phòng",
+    "name": "Laptop HP ProBook 4 G1I 16"
+  },
+  {
+    "brand": "HP",
+    "category": "Văn phòng",
+    "name": "HP ProBook 450 G10"
+  },
+  {
+    "brand": "HP",
+    "category": "Văn phòng",
+    "name": "HP EliteBook 840 G11"
+  },
+  {
+    "brand": "HP",
+    "category": "Gaming",
+    "name": "HP Victus 15-fa1139TX"
+  },
+  {
+    "brand": "HP",
+    "category": "Gaming",
+    "name": "HP Victus 15-fb2063AX"
+  },
+  {
+    "brand": "HP",
+    "category": "Gaming",
+    "name": "HP Victus 16-r0127TX"
+  },
+  {
+    "brand": "HP",
+    "category": "Gaming",
+    "name": "HP Victus 16-s0078AX"
+  },
+  {
+    "brand": "HP",
+    "category": "Gaming",
+    "name": "HP OMEN 16-wf0131TX"
+  },
+  {
+    "brand": "HP",
+    "category": "Gaming",
+    "name": "HP OMEN 16-xd0000AX"
+  },
+  {
+    "brand": "HP",
+    "category": "Gaming",
+    "name": "HP OMEN 16-u0000TX"
+  },
+  {
+    "brand": "HP",
+    "category": "Gaming",
+    "name": "HP OMEN Transcend 14-fb0000TX"
+  },
+  {
+    "brand": "HP",
+    "category": "Gaming",
+    "name": "HP OMEN Transcend 16-u1000TX"
+  },
+  {
+    "brand": "HP",
+    "category": "Gaming",
+    "name": "HP OMEN 17-db0000AX"
+  },
+  {
+    "brand": "Acer",
+    "category": "Văn phòng",
+    "name": "Acer Aspire 5 A515-58GM"
+  },
+  {
+    "brand": "Acer",
+    "category": "Văn phòng",
+    "name": "Acer Aspire 7 A715-76G"
+  },
+  {
+    "brand": "Acer",
+    "category": "Văn phòng",
+    "name": "Acer Aspire Vero 16 AV16-51P"
+  },
+  {
+    "brand": "Acer",
+    "category": "Văn phòng",
+    "name": "Acer Swift Go 14 SFG14-73"
+  },
+  {
+    "brand": "Acer",
+    "category": "Văn phòng",
+    "name": "Acer Swift Go 14 AI SFG14-75"
+  },
+  {
+    "brand": "Acer",
+    "category": "Văn phòng",
+    "name": "Acer Swift Go 16 SFG16-72"
+  },
+  {
+    "brand": "Acer",
+    "category": "Văn phòng",
+    "name": "Laptop ACER Swift AI SF14-51-53P9"
+  },
+  {
+    "brand": "Acer",
+    "category": "Văn phòng",
+    "name": "Acer Swift X 14 SFX14-72G"
+  },
+  {
+    "brand": "Acer",
+    "category": "Văn phòng",
+    "name": "Acer Swift Edge 16 SFE16-44"
+  },
+  {
+    "brand": "Acer",
+    "category": "Văn phòng",
+    "name": "Acer TravelMate P4 TMP414-53"
+  },
+  {
+    "brand": "Acer",
+    "category": "Gaming",
+    "name": "Acer Nitro V 15 ANV15-51"
+  },
+  {
+    "brand": "Acer",
+    "category": "Gaming",
+    "name": "Acer Nitro V 15 ProPanel ANV15-52"
+  },
+  {
+    "brand": "Acer",
+    "category": "Gaming",
+    "name": "Laptop Acer Gaming Nitro ProPanel (ANV16S-61)"
+  },
+  {
+    "brand": "Acer",
+    "category": "Gaming",
+    "name": "Laptop Acer Nitro V 16S AI ProPanel (ANV16S-41)"
+  },
+  {
+    "brand": "Acer",
+    "category": "Gaming",
+    "name": "Acer Nitro 16 Phoenix AN16-41"
+  },
+  {
+    "brand": "Acer",
+    "category": "Gaming",
+    "name": "Acer Predator Helios Neo 14 PHN14-51"
+  },
+  {
+    "brand": "Acer",
+    "category": "Gaming",
+    "name": "Acer Predator Helios Neo 16 PHN16-72"
+  },
+  {
+    "brand": "Acer",
+    "category": "Gaming",
+    "name": "Acer Predator Helios 16 PH16-72"
+  },
+  {
+    "brand": "Acer",
+    "category": "Gaming",
+    "name": "Acer Predator Helios 18 PH18-72"
+  },
+  {
+    "brand": "Acer",
+    "category": "Gaming",
+    "name": "Acer Predator Triton Neo 16 PTN16-51"
+  },
+  {
+    "brand": "MSI",
+    "category": "Văn phòng",
+    "name": "Laptop MSI Modern 14 F1MG-432VN"
+  },
+  {
+    "brand": "MSI",
+    "category": "Văn phòng",
+    "name": "MSI Modern 15 H AI C1MG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Văn phòng",
+    "name": "MSI Venture 14 AI A1MG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Văn phòng",
+    "name": "MSI VenturePro 16 AI A1VEG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Văn phòng",
+    "name": "MSI Prestige 13 AI Evo A1MG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Văn phòng",
+    "name": "MSI Prestige 14 AI Evo C1MG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Văn phòng",
+    "name": "MSI Prestige 16 AI Studio B1VFG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Văn phòng",
+    "name": "MSI Summit E13 AI Evo A1MTG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Văn phòng",
+    "name": "MSI Summit E16 AI Studio A1VFTG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Văn phòng",
+    "name": "MSI Creator Z17 HX Studio A14VGT"
+  },
+  {
+    "brand": "MSI",
+    "category": "Gaming",
+    "name": "MSI Thin 15 B13UC"
+  },
+  {
+    "brand": "MSI",
+    "category": "Gaming",
+    "name": "MSI Cyborg 15 A13VE"
+  },
+  {
+    "brand": "MSI",
+    "category": "Gaming",
+    "name": "MSI Katana 15 B13VFK"
+  },
+  {
+    "brand": "MSI",
+    "category": "Gaming",
+    "name": "MSI Katana A15 AI B8VF"
+  },
+  {
+    "brand": "MSI",
+    "category": "Gaming",
+    "name": "MSI Sword 16 HX B14VEKG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Gaming",
+    "name": "MSI Pulse 16 AI C1VFKG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Gaming",
+    "name": "MSI Crosshair 16 HX D14VFKG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Gaming",
+    "name": "MSI Stealth 16 AI Studio A1VFG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Gaming",
+    "name": "MSI Vector 16 HX A14VHG"
+  },
+  {
+    "brand": "MSI",
+    "category": "Gaming",
+    "name": "MSI Raider GE78 HX 14VHG / Titan 18 HX"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Văn phòng",
+    "name": "Gigabyte U4 UD"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Văn phòng",
+    "name": "Gigabyte AERO 14 OLED (BMF)"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Văn phòng",
+    "name": "Gigabyte AERO 16 OLED (BSF)"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Văn phòng",
+    "name": "Gigabyte AERO 16 XE5"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Văn phòng",
+    "name": "Laptop GIGABYTE Gaming AERO X16 (thiết kế mỏng nhẹ lai văn phòng/đồ họa)"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Gaming",
+    "name": "Gigabyte G5 MF5"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Gaming",
+    "name": "Gigabyte G5 KF5"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Gaming",
+    "name": "Gigabyte G6 (KF)"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Gaming",
+    "name": "Gigabyte G6X 9KG"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Gaming",
+    "name": "Gigabyte Gaming Eagle (9LJR2VNF93SH)"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Gaming",
+    "name": "Gigabyte AORUS 15 BKF"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Gaming",
+    "name": "Gigabyte AORUS 16X ASG"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Gaming",
+    "name": "Gigabyte AORUS 17X AZF"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Gaming",
+    "name": "Gigabyte AORUS Master 16"
+  },
+  {
+    "brand": "Gigabyte",
+    "category": "Gaming",
+    "name": "Gigabyte AORUS Master 18"
+  },
+  {
+    "brand": "LG",
+    "category": "Văn phòng",
+    "name": "LG Gram 14 2024 (14Z90S)"
+  },
+  {
+    "brand": "LG",
+    "category": "Văn phòng",
+    "name": "LG Gram 15 2024 (15Z90S)"
+  },
+  {
+    "brand": "LG",
+    "category": "Văn phòng",
+    "name": "LG Gram 16 2024 (16Z90S)"
+  },
+  {
+    "brand": "LG",
+    "category": "Văn phòng",
+    "name": "LG Gram 17 2024 (17Z90S)"
+  },
+  {
+    "brand": "LG",
+    "category": "Văn phòng",
+    "name": "LG Gram Style 14 (14Z90RS)"
+  },
+  {
+    "brand": "LG",
+    "category": "Văn phòng",
+    "name": "LG Gram SuperSlim 15 (15Z90RT)"
+  },
+  {
+    "brand": "LG",
+    "category": "Văn phòng",
+    "name": "LG Gram Pro 16 (16Z90SP)"
+  },
+  {
+    "brand": "LG",
+    "category": "Văn phòng",
+    "name": "LG Gram Pro 2-in-1 16 (16T90SP)"
+  },
+  {
+    "brand": "Microsoft Surface",
+    "category": "Văn phòng",
+    "name": "Surface Laptop Go 3"
+  },
+  {
+    "brand": "Microsoft Surface",
+    "category": "Văn phòng",
+    "name": "Surface Laptop 5 (13.5 inch)"
+  },
+  {
+    "brand": "Microsoft Surface",
+    "category": "Văn phòng",
+    "name": "Surface Laptop 6 for Business"
+  },
+  {
+    "brand": "Microsoft Surface",
+    "category": "Văn phòng",
+    "name": "Surface Laptop 7 (13.8 inch - Snapdragon X Plus/Elite)"
+  },
+  {
+    "brand": "Microsoft Surface",
+    "category": "Văn phòng",
+    "name": "Surface Laptop 7 (15 inch - Snapdragon X Elite)"
+  },
+  {
+    "brand": "Microsoft Surface",
+    "category": "Văn phòng",
+    "name": "Surface Pro 9"
+  },
+  {
+    "brand": "Microsoft Surface",
+    "category": "Văn phòng",
+    "name": "Surface Pro 10 for Business"
+  },
+  {
+    "brand": "Microsoft Surface",
+    "category": "Văn phòng",
+    "name": "Surface Pro 11 (OLED / LCD)"
+  }
+]

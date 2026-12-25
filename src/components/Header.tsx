@@ -10,13 +10,12 @@ import {
   Info,
   ChevronDown,
   ChevronRight,
-  LayoutGrid,
 } from 'lucide-react'
 import { PRODUCTS, getCategoryName } from '../data/products'
 import { CATEGORY_MENU } from '../data/categoryMenu'
 import { formatVnd } from '../utils/format'
 import { useCart } from '../hooks/useCart'
-import { useScrollState, usePrefersReducedMotion } from '../hooks/useMotion'
+import { usePrefersReducedMotion, useScrollState } from '../hooks/useMotion'
 
 interface MegaMenuData {
   title: string
@@ -97,22 +96,20 @@ const MEGA_MENUS: Record<string, MegaMenuData> = {
 }
 
 const NAV_ITEMS = [
-  { label: 'Linh kiện PC', to: '/linh-kien-pc' },
-  { label: 'Laptop', to: '/laptop-phu-kien?category=laptop' },
-  { label: 'Phụ kiện', to: '/laptop-phu-kien?category=peripherals' },
-  { label: 'Thiết bị thông minh', to: '/laptop-phu-kien?group=smart-devices' },
+  { label: 'Tất cả khuyến mãi', to: '/uu-dai' },
+  { label: 'Tin tức-Review', to: '/tin-tuc' },
+  { label: 'Tra cứu bảo hành', to: '/ho-tro#bao-hanh' },
+  { label: 'Dịch vụ tận nhà', to: '/ho-tro#dich-vu' },
+  { label: 'Hàng cũ giá tốt', to: '/linh-kien-pc', hot: true },
   { label: 'Build PC', to: '/build-pc' },
-  { label: 'Ưu đãi', to: '/uu-dai' },
 ]
 
 export function Header() {
   const { totalCount } = useCart()
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
-  const { scrolled } = useScrollState(24)
   const reducedMotion = usePrefersReducedMotion()
-
-  const isHome = pathname === '/'
+  const { scrolled } = useScrollState(24)
 
   const [mobileOpen, setMobileOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
@@ -187,14 +184,6 @@ export function Header() {
     }
   }, [])
 
-  function handleNavMouseEnter(label: string, hasMega: boolean) {
-    if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current)
-    hoverTimerRef.current = window.setTimeout(() => {
-      setCategoryMenuOpen(false)
-      setActiveMega(hasMega ? label : null)
-    }, 120)
-  }
-
   function handleHeaderMouseLeave() {
     if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current)
     setActiveMega(null)
@@ -209,15 +198,10 @@ export function Header() {
   }
 
   const transitionClass = reducedMotion ? '' : 'transition-all duration-300 ease-out'
-  const megaData = activeMega ? MEGA_MENUS[activeMega] : null
+  const isHome = pathname === '/'
   const isTransparent =
-    isHome &&
-    !scrolled &&
-    !activeMega &&
-    !categoryMenuOpen &&
-    !searchOpen &&
-    !mobileOpen
-
+    isHome && !scrolled && !categoryMenuOpen && !searchOpen && !activeMega && !mobileOpen
+  const megaData = activeMega ? MEGA_MENUS[activeMega] : null
   const activeCategory =
     CATEGORY_MENU.find((c) => c.id === activeCategoryId) ?? CATEGORY_MENU[0]
 
@@ -227,29 +211,21 @@ export function Header() {
       onMouseLeave={handleHeaderMouseLeave}
       className={`fixed inset-x-0 top-0 z-50 ${transitionClass} ${
         isTransparent
-          ? 'bg-transparent text-white'
-          : 'border-b border-jt-slate/20 bg-white/95 text-black shadow-xs backdrop-blur-md'
+          ? 'border-b border-transparent bg-gradient-to-b from-black/55 to-black/15 text-jt-sand shadow-none'
+          : 'border-b border-jt-sand/15 bg-jt-navy text-jt-sand shadow-lg'
       }`}
     >
-      {/* MỘT HÀNG HEADER CHÍNH CỐ ĐỊNH 72px */}
-      <div className={`mx-auto flex max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6 lg:px-10 ${scrolled ? "h-[64px]" : "h-[72px]"} ${reducedMotion ? "" : "transition-[height] duration-300 ease-out"}`}>
-        {/* Trái: Logo JATech + nút Danh mục */}
-        <div className="flex shrink-0 items-center gap-3">
+      {/* Thanh điều hướng JATech một hàng */}
+      <div className="mx-auto flex h-[68px] max-w-[1600px] items-center gap-3 px-4 sm:px-6 lg:gap-7 lg:px-10">
           <Link
             to="/"
             onClick={() => {
-              if (pathname === '/') {
-                window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
-              }
+              if (pathname === '/') window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' })
             }}
-            className={`font-display text-xl font-extrabold tracking-tight sm:text-2xl focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              isTransparent
-                ? 'text-white focus-visible:outline-white'
-                : 'text-jt-navy focus-visible:outline-jt-burgundy'
-            }`}
+            className="shrink-0 font-display text-[22px] font-extrabold tracking-tight text-jt-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-sand sm:text-[25px]"
             aria-label="Trang chủ JATech"
           >
-            JATech
+            <span className="mr-0.5 inline-block -rotate-[13deg] text-jt-terracotta">/</span>JATech
           </Link>
 
           <button
@@ -257,184 +233,160 @@ export function Header() {
             onClick={() => {
               setActiveMega(null)
               setSearchOpen(false)
-              setCategoryMenuOpen((v) => !v)
+              setCategoryMenuOpen((value) => !value)
             }}
             aria-expanded={categoryMenuOpen}
             aria-haspopup="true"
-            className={`hidden items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold md:inline-flex ${transitionClass} focus-visible:outline-2 focus-visible:outline-offset-2 ${
-              isTransparent
-                ? 'bg-white/15 text-white hover:bg-white/25 focus-visible:outline-white'
-                : categoryMenuOpen
-                  ? 'bg-jt-sand text-black focus-visible:outline-jt-burgundy'
-                  : 'bg-jt-sand-pastel text-black hover:bg-jt-sand focus-visible:outline-jt-burgundy'
+            className={`hidden h-10 shrink-0 items-center gap-2 rounded-xl border px-3.5 text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-sand md:inline-flex lg:hidden ${
+              categoryMenuOpen
+                ? 'border-jt-sand bg-jt-sand text-jt-navy'
+                : 'border-jt-sand/40 text-jt-sand hover:border-jt-sand hover:bg-jt-sand/10'
             }`}
           >
-            <LayoutGrid strokeWidth={1.75} className="h-4 w-4" aria-hidden="true" />
+            <Menu className="h-4 w-4" aria-hidden="true" />
             <span>Danh mục</span>
-            <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform ${categoryMenuOpen ? 'rotate-180' : ''}`}
-              aria-hidden="true"
-            />
+            <ChevronDown className={`h-3.5 w-3.5 transition-transform ${categoryMenuOpen ? 'rotate-180' : ''}`} aria-hidden="true" />
           </button>
-        </div>
 
-        {/* Giữa: Menu chính một hàng, không xuống dòng */}
-        <nav
-          aria-label="Điều hướng chính"
-          className="hidden items-center justify-center gap-0.5 lg:flex xl:gap-1"
-        >
-          {NAV_ITEMS.map((item) => {
-            const hasMega = Boolean(MEGA_MENUS[item.label])
-            const isActive =
-              pathname + search === item.to ||
-              (item.to.indexOf('?') === -1 && pathname === item.to)
+          <div className="ml-auto flex shrink-0 items-center gap-2 lg:gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveMega(null)
+                setCategoryMenuOpen(false)
+                setSearchOpen((value) => !value)
+              }}
+              aria-label={searchOpen ? 'Đóng tìm kiếm' : 'Tìm kiếm sản phẩm'}
+              aria-expanded={searchOpen}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-jt-sand/30 text-jt-sand transition-colors hover:border-jt-sand hover:bg-jt-sand/10 focus-visible:outline-2 focus-visible:outline-jt-sand"
+            >
+              {searchOpen ? <X className="h-5 w-5" aria-hidden="true" /> : <Search className="h-5 w-5" aria-hidden="true" />}
+            </button>
 
-            return (
-              <div
-                key={item.to}
-                onMouseEnter={() => handleNavMouseEnter(item.label, hasMega)}
-                className="relative shrink-0"
+            <Link
+              to="/gio-hang"
+              aria-label={`Giỏ hàng, hiện có ${totalCount} sản phẩm`}
+              className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl border border-jt-sand/30 text-jt-sand transition-colors hover:border-jt-sand hover:bg-jt-sand/10 focus-visible:outline-2 focus-visible:outline-jt-sand"
+            >
+              <ShoppingCart className="h-5 w-5" aria-hidden="true" />
+              {totalCount > 0 && (
+                <span className="absolute -right-1 -top-1 inline-flex min-w-5 items-center justify-center rounded-full bg-jt-burgundy px-1.5 py-0.5 text-[10px] font-bold text-jt-sand tabular-nums">
+                  {totalCount}
+                </span>
+              )}
+            </Link>
+
+            <div ref={accountRef} className="relative hidden sm:block">
+              <button
+                type="button"
+                onClick={() => setAccountOpen((value) => !value)}
+                aria-expanded={accountOpen}
+                aria-label="Đăng nhập tài khoản"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-jt-sand/30 text-jt-sand transition-colors hover:border-jt-sand hover:bg-jt-sand/10 focus-visible:outline-2 focus-visible:outline-jt-sand"
               >
-                <NavLink
-                  to={item.to}
-                  onFocus={() => {
-                    if (hasMega) setActiveMega(item.label)
-                    else setActiveMega(null)
-                  }}
-                  className={`inline-flex items-center gap-1 border-b-2 px-2.5 text-[13px] font-semibold whitespace-nowrap xl:px-3 ${
-                    scrolled ? 'h-[64px]' : 'h-[72px]'
-                  } ${transitionClass} ${
-                    isTransparent
-                      ? isActive
-                        ? 'border-white text-white font-bold focus-visible:outline-2 focus-visible:outline-white'
-                        : 'border-transparent text-white/90 hover:text-white focus-visible:outline-2 focus-visible:outline-white'
-                      : isActive
-                        ? 'border-jt-burgundy text-black font-bold focus-visible:outline-2 focus-visible:outline-jt-burgundy'
-                        : 'border-transparent text-black hover:text-jt-navy focus-visible:outline-2 focus-visible:outline-jt-burgundy'
-                  }`}
-                >
-                  <span>{item.label}</span>
-                  {hasMega && (
-                    <ChevronDown
-                      className={`h-3.5 w-3.5 opacity-75 transition-transform ${
-                        activeMega === item.label ? 'rotate-180' : ''
-                      }`}
-                      aria-hidden="true"
-                    />
-                  )}
-                </NavLink>
-              </div>
-            )
-          })}
-        </nav>
+                <User className="h-5 w-5" aria-hidden="true" />
+              </button>
+              {accountOpen && (
+                <div className="absolute right-0 top-full z-50 mt-2 w-72 border border-jt-slate/25 bg-white p-4 text-black shadow-md">
+                  <div className="flex items-start gap-2.5">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-black" aria-hidden="true" />
+                    <div className="text-xs leading-relaxed text-jt-slate">
+                      <p className="font-semibold text-black">Tài khoản (Chế độ Demo)</p>
+                      <p className="mt-1">Tính năng đăng nhập và theo dõi đơn hàng chưa tích hợp backend trong bản demo này.</p>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex items-center justify-between border-t border-jt-slate/10 pt-2.5 text-xs font-semibold">
+                    <Link to="/ho-tro" onClick={() => setAccountOpen(false)} className="text-black hover:text-jt-burgundy">Hỗ trợ &amp; Tư vấn</Link>
+                    <Link to="/build-pc" onClick={() => setAccountOpen(false)} className="text-black hover:text-jt-burgundy">Build PC</Link>
+                  </div>
+                </div>
+              )}
+            </div>
 
-        {/* Phải: Icons Tìm kiếm, Giỏ hàng, Tài khoản (+ Menu trên <=768px) */}
-        <div className="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              onClick={() => {
+                setSearchOpen(false)
+                setCategoryMenuOpen(false)
+                setMobileOpen(true)
+              }}
+              aria-label="Mở menu"
+              aria-expanded={mobileOpen}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-jt-sand/30 text-jt-sand transition-colors hover:border-jt-sand hover:bg-jt-sand/10 focus-visible:outline-2 focus-visible:outline-jt-sand lg:hidden"
+            >
+              <Menu className="h-5 w-5" aria-hidden="true" />
+            </button>
+          </div>
+      </div>
+
+      {/* Thanh điều hướng phụ: trong suốt trên hero, chuyển nền trắng khi cuộn */}
+      <div
+        className={`hidden border-t ${transitionClass} lg:block ${
+          isTransparent
+            ? 'border-white/15 bg-black/20 text-jt-sand backdrop-blur-xs'
+            : 'border-jt-slate/15 bg-white text-black shadow-xs'
+        }`}
+      >
+        <div className="mx-auto flex h-11 max-w-[1600px] items-center gap-4 px-4 sm:px-6 lg:px-10">
           <button
             type="button"
             onClick={() => {
               setActiveMega(null)
-              setCategoryMenuOpen(false)
-              setSearchOpen((v) => !v)
-            }}
-            aria-label={searchOpen ? 'Đóng tìm kiếm' : 'Tìm kiếm sản phẩm'}
-            aria-expanded={searchOpen}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full ${transitionClass} ${
-              isTransparent
-                ? 'text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white'
-                : 'text-black hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-jt-burgundy'
-            }`}
-          >
-            {searchOpen ? (
-              <X strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
-            ) : (
-              <Search strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
-            )}
-          </button>
-
-          <Link
-            to="/gio-hang"
-            aria-label={`Giỏ hàng, hiện có ${totalCount} sản phẩm`}
-            className={`relative inline-flex h-10 items-center justify-center gap-1 rounded-full px-2.5 ${transitionClass} ${
-              isTransparent
-                ? 'text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white'
-                : 'text-black hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-jt-burgundy'
-            }`}
-          >
-            <ShoppingCart strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
-            {totalCount > 0 && (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-jt-burgundy px-1.5 py-0.5 text-[11px] font-bold text-white tabular-nums">
-                {totalCount}
-              </span>
-            )}
-          </Link>
-
-          <div ref={accountRef} className="relative hidden sm:block">
-            <button
-              type="button"
-              onClick={() => setAccountOpen((v) => !v)}
-              aria-expanded={accountOpen}
-              aria-label="Tài khoản & Hỗ trợ"
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-full ${transitionClass} ${
-                isTransparent
-                  ? 'text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white'
-                  : 'text-black hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-jt-burgundy'
-              }`}
-            >
-              <User strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
-            </button>
-
-            {accountOpen && (
-              <div className="absolute right-0 top-full z-50 mt-2 w-72 border border-jt-slate/25 bg-white p-4 text-black shadow-md">
-                <div className="flex items-start gap-2.5">
-                  <Info className="mt-0.5 h-4 w-4 shrink-0 text-black" aria-hidden="true" />
-                  <div className="text-xs leading-relaxed text-jt-slate">
-                    <p className="font-semibold text-black">Tài khoản (Chế độ Demo)</p>
-                    <p className="mt-1">
-                      Tính năng đăng nhập và theo dõi đơn hàng chưa tích hợp backend trong bản demo này.
-                    </p>
-                  </div>
-                </div>
-                <div className="mt-3 border-t border-jt-slate/10 pt-2.5 flex items-center justify-between text-xs font-semibold">
-                  <Link
-                    to="/ho-tro"
-                    onClick={() => setAccountOpen(false)}
-                    className="text-black hover:text-black"
-                  >
-                    Hỗ trợ &amp; Tư vấn
-                  </Link>
-                  <Link
-                    to="/build-pc"
-                    onClick={() => setAccountOpen(false)}
-                    className="text-black hover:underline"
-                  >
-                    Build PC
-                  </Link>
-                </div>
-              </div>
-            )}
-          </div>
-
-          <button
-            type="button"
-            onClick={() => {
               setSearchOpen(false)
-              setCategoryMenuOpen(false)
-              setMobileOpen(true)
+              setCategoryMenuOpen((value) => !value)
             }}
-            aria-label="Mở menu"
-            aria-expanded={mobileOpen}
-            className={`inline-flex h-10 w-10 items-center justify-center rounded-full lg:hidden ${transitionClass} ${
-              isTransparent
-                ? 'text-white hover:bg-white/15 focus-visible:outline-2 focus-visible:outline-white'
-                : 'text-black hover:bg-black/5 focus-visible:outline-2 focus-visible:outline-jt-burgundy'
+            aria-expanded={categoryMenuOpen}
+            aria-haspopup="true"
+            className={`inline-flex h-full shrink-0 items-center gap-2 border-b-2 pr-3 text-[12px] font-bold uppercase tracking-[0.04em] transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-jt-burgundy ${
+              categoryMenuOpen
+                ? 'border-jt-burgundy text-jt-burgundy'
+                : isTransparent
+                  ? 'border-transparent text-jt-sand hover:text-white'
+                  : 'border-transparent text-black hover:text-jt-burgundy'
             }`}
           >
-            <Menu strokeWidth={1.75} className="h-5 w-5" aria-hidden="true" />
+            <Menu className="h-4 w-4" aria-hidden="true" />
+            <span>Danh mục</span>
           </button>
+
+          <span
+            aria-hidden="true"
+            className={`h-4 w-px shrink-0 ${isTransparent ? 'bg-white/30' : 'bg-jt-slate/30'}`}
+          />
+
+          <nav aria-label="Điều hướng chính" className="flex h-full min-w-0 flex-1 items-center gap-5 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden xl:gap-7">
+            {NAV_ITEMS.map((item) => {
+              const isActive =
+                pathname + search === item.to ||
+                (item.to.indexOf('?') === -1 && item.to.indexOf('#') === -1 && pathname === item.to)
+              return (
+                <NavLink
+                  key={item.label}
+                  to={item.to}
+                  className={`relative inline-flex h-full shrink-0 items-center gap-1 border-b-2 text-[12px] font-bold uppercase tracking-[0.03em] whitespace-nowrap transition-colors focus-visible:outline-2 focus-visible:outline-jt-burgundy ${
+                    isActive
+                      ? 'border-jt-burgundy text-jt-burgundy'
+                      : item.hot
+                        ? isTransparent
+                          ? 'border-transparent text-jt-sand hover:text-white'
+                          : 'border-transparent text-jt-burgundy hover:text-jt-terracotta'
+                        : isTransparent
+                          ? 'border-transparent text-jt-sand/90 hover:text-white'
+                          : 'border-transparent text-black hover:text-jt-burgundy'
+                  }`}
+                >
+                  <span>{item.label}</span>
+                  {item.hot && (
+                    <span className="-mt-3 rounded bg-jt-burgundy px-1 py-0.5 text-[9px] font-extrabold leading-none text-white">
+                      HOT
+                    </span>
+                  )}
+                </NavLink>
+              )
+            })}
+          </nav>
         </div>
       </div>
-
       {/* PANEL DANH MỤC (Mở ngay dưới header: Trái nhóm | Giữa danh mục con | Phải ảnh nổi bật) */}
       {categoryMenuOpen && !searchOpen && (
         <div className="hidden border-t border-jt-slate/25 bg-jt-sand-soft text-black shadow-md md:block">

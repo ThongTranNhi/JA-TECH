@@ -1,11 +1,13 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Flame } from 'lucide-react'
+import { ArrowUp, ChevronLeft, ChevronRight, Flame } from 'lucide-react'
 import { PRODUCTS } from '../data/products'
-import { ProductCard } from '../components/ProductCard'
-import { ScrollReveal } from '../components/ScrollReveal'
-import { useScrollState } from '../hooks/useMotion'
 import { calcDiscountPercent, formatVnd } from '../utils/format'
+import { ScrollReveal } from '../components/ScrollReveal'
+import FeaturesTutti from '../components/FeaturesTutti'
+import CarCategoriesTorvex from '../components/CarCategoriesTorvex'
+import ProductShelves from '../components/ProductShelves'
+import { useScrollState } from '../hooks/useMotion'
 
 const SHOP_ENTRIES = [
   { label: 'Laptop', img: '/images/cat-laptop.webp', to: '/laptop-phu-kien?category=laptop', tileBg: 'bg-jt-navy-pastel' },
@@ -26,35 +28,7 @@ const SHOP_ENTRIES = [
   { label: 'Kính thông minh', img: '/images/cat-glasses.webp', to: '/laptop-phu-kien?category=smartglasses', tileBg: 'bg-jt-terracotta-pastel' },
 ]
 
-const NEED_GROUPS = [
-  {
-    title: 'Build PC gaming',
-    desc: 'Chọn CPU, VGA và nguồn phù hợp độ phân giải Full HD hoặc 2K.',
-    img: '/images/build-pc-showcase.jpg',
-    to: '/linh-kien-pc?need=gaming',
-  },
-  {
-    title: 'Laptop học tập và làm việc',
-    desc: 'Máy mỏng nhẹ, thời lượng pin ổn định cho sinh viên và văn phòng.',
-    img: '/images/laptop-studio.jpg',
-    to: '/laptop-phu-kien?need=student-laptop',
-  },
-  {
-    title: 'Nâng cấp PC',
-    desc: 'Thêm RAM DDR5, SSD NVMe hoặc thay card đồ họa cho dàn máy sẵn có.',
-    img: '/images/pc-components.jpg',
-    to: '/linh-kien-pc?need=pc-upgrade',
-  },
-  {
-    title: 'Setup làm việc từ xa',
-    desc: 'Màn hình QHD USB-C, bàn phím êm, chuột công thái học và kính âm thanh.',
-    img: '/images/hero-workspace.jpg',
-    to: '/laptop-phu-kien?need=remote-work',
-  },
-]
-
 export function HomePage() {
-  const [activeTab, setActiveTab] = useState<'bestseller' | 'new' | 'deal'>('bestseller')
   const { pastHero } = useScrollState(24)
 
   const heroFrameRef = useRef<HTMLElement>(null)
@@ -63,17 +37,17 @@ export function HomePage() {
   const pcGamingEntryRef = useRef<HTMLAnchorElement>(null)
   const watchEntryRef = useRef<HTMLAnchorElement>(null)
   const dealsCarouselRef = useRef<HTMLDivElement>(null)
-  const carouselRef = useRef<HTMLDivElement>(null)
-
-  const displayedProducts = PRODUCTS.filter((p) => p.tags.includes(activeTab)).slice(0, 12)
 
   const dealProducts = Array.from(
     new Map(
       PRODUCTS.filter(
-        (p) => p.originalPrice !== undefined && p.originalPrice > p.price,
+        (p) =>
+          p.category === 'laptop' &&
+          p.originalPrice !== undefined &&
+          p.originalPrice > p.price,
       ).map((p) => [p.id, p]),
     ).values(),
-  ).slice(0, 10)
+  ).slice(0, 12)
 
   const getDealThumb = (deal: (typeof PRODUCTS)[number]) => deal.image
 
@@ -83,7 +57,6 @@ export function HomePage() {
     const step = Math.max(280, Math.round(el.clientWidth * 0.75))
     el.scrollBy({ left: direction === 'left' ? -step : step, behavior: 'smooth' })
   }
-
   // Smooth GPU-composited clip-path + transform with rAF lerp so mouse-wheel steps glide smoothly
   useEffect(() => {
     const frameEl = heroFrameRef.current
@@ -140,7 +113,9 @@ export function HomePage() {
       const parallaxY = isMobile ? '0.00' : Math.min(26, Math.max(0, currentY * 0.06)).toFixed(2)
       const scale = isMobile ? '1' : '1.03'
 
-      frameEl.style.clipPath = `inset(0px ${rightInset.toFixed(2)}px 0px ${leftInset.toFixed(2)}px)`
+      const radius = isMobile ? 0 : progress * 20
+
+      frameEl.style.clipPath = `inset(0px ${rightInset.toFixed(2)}px 0px ${leftInset.toFixed(2)}px round ${radius.toFixed(1)}px)`
       bgEl.style.transform = `translate3d(0, ${parallaxY}px, 0) scale(${scale})`
     }
 
@@ -182,16 +157,6 @@ export function HomePage() {
     }
   }, [])
 
-  function scrollCarousel(direction: 'prev' | 'next') {
-    const el = carouselRef.current
-    if (!el) return
-    const step = Math.max(300, el.clientWidth * 0.75)
-    el.scrollBy({
-      left: direction === 'next' ? step : -step,
-      behavior: 'smooth',
-    })
-  }
-
   function scrollToTop() {
     window.scrollTo({
       top: 0,
@@ -201,10 +166,10 @@ export function HomePage() {
 
   return (
     <div className="bg-white">
-      {/* 1. HEADER & HERO (Samsung) */}
+      {/* 1. HERO TRUNG TÂM THEO BẢNG MÀU JATECH */}
       <section
         ref={heroFrameRef}
-        className="relative flex min-h-[100dvh] w-full items-center overflow-hidden bg-jt-navy text-white will-change-[clip-path]"
+        className="relative flex min-h-[100dvh] w-full items-center justify-center overflow-hidden bg-jt-navy text-jt-sand will-change-[clip-path]"
       >
         <div
           ref={heroBgRef}
@@ -212,40 +177,48 @@ export function HomePage() {
           className="absolute inset-0 will-change-transform"
         >
           <img
-            src="/images/hero-jatech-campaign.png"
-            alt=""
-            className="h-full w-full object-cover object-[72%_center] sm:object-[62%_center]"
+            src="/images/hero-jatech-centered.png"
+            alt="Góc setup PC, màn hình và laptop tại JATech"
+            className="h-full w-full object-cover contrast-110 saturate-110 object-[64%_center] sm:object-center"
           />
         </div>
 
+        {/* Lớp phủ tối bằng màu trong bảng palette JATech (#2b5278, #61787b) để tăng tương phản vùng chữ */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/45 to-transparent"
+          className="hidden"
+        />
+        <div
+          aria-hidden="true"
+          className="hidden"
         />
 
-        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-6 pt-28 pb-16 sm:px-12 lg:pl-44 lg:pr-16 lg:pt-32">
-          <div className="max-w-md lg:max-w-lg">
-            <h1 className="font-display text-4xl font-extrabold tracking-tight text-white sm:text-5xl lg:text-[3.5rem] lg:leading-[1.1]">
-              Build sức mạnh theo cách của bạn
-            </h1>
-            <p className="mt-4 text-base leading-relaxed text-white/90 sm:text-lg">
-              Linh kiện PC, laptop và thiết bị thông minh phù hợp với học tập, công việc và giải trí.
-            </p>
-            <div className="mt-8 flex flex-wrap items-center gap-3.5">
-              <a
-                href="#kham-pha-ngay"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-full border border-jt-sand/85 bg-transparent px-7 py-2.5 text-sm font-semibold text-jt-sand transition-colors hover:bg-jt-sand hover:text-black"
-              >
-                Khám phá sản phẩm
-              </a>
-              <Link
-                to="/build-pc"
-                className="inline-flex min-h-[44px] items-center justify-center rounded-full bg-jt-burgundy px-7 py-2.5 text-sm font-bold text-white transition-colors hover:bg-jt-terracotta"
-              >
-                Build PC
-              </Link>
+        <div className="relative z-10 mx-auto w-full max-w-[1440px] px-5 pt-24 pb-14 text-center sm:px-8 sm:pt-28 sm:pb-16 lg:-translate-x-[5.5vw] lg:-translate-y-[15dvh] lg:px-12">
+          <ScrollReveal>
+            <div className="mx-auto max-w-2xl">
+              <div className="mb-2.5 font-display text-xl font-bold tracking-wide text-jt-sand sm:text-2xl"><span className="text-jt-burgundy">JA</span>Tech</div>
+              <h1 className="font-display text-3xl font-extrabold tracking-tight text-jt-sand sm:text-4xl lg:text-[2.65rem] lg:leading-[1.12]">
+                Công nghệ phù hợp với cách bạn làm việc.
+              </h1>
+              <p className="mx-auto mt-3 max-w-lg text-sm leading-relaxed text-jt-sand/90 sm:text-base">
+                Linh kiện PC, laptop và thiết bị thông minh cho học tập, công việc và giải trí.
+              </p>
+              <div className="mt-5 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                <a
+                  href="#kham-pha-ngay"
+                  className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full bg-jt-burgundy px-8 py-2.5 text-sm font-bold text-jt-sand transition-colors hover:bg-jt-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-sand sm:w-auto"
+                >
+                  Khám phá sản phẩm
+                </a>
+                <Link
+                  to="/build-pc"
+                  className="inline-flex min-h-[46px] w-full items-center justify-center rounded-full border border-jt-sand bg-transparent px-8 py-2.5 text-sm font-semibold text-jt-sand transition-colors hover:bg-jt-sand/15 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-sand sm:w-auto"
+                >
+                  Build PC
+                </Link>
+              </div>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </section>
 
@@ -308,330 +281,123 @@ export function HomePage() {
         {/* 3. KHU ƯU ĐÃI CÔNG NGHỆ */}
         <section className="mt-14" aria-labelledby="heading-notable-deals">
           <ScrollReveal>
-            <div className="overflow-hidden rounded-2xl border-t-4 border-jt-terracotta bg-jt-burgundy p-4 shadow-sm sm:p-6">
-              <div className="flex flex-col gap-5 lg:flex-row lg:items-stretch lg:gap-6">
-                {/* Banner ưu đãi chính bên trái (25–30% trên desktop, đưa lên trên ở tablet/mobile) */}
-                <div className="flex flex-col justify-between gap-5 lg:w-[27%] lg:min-w-[260px] lg:max-w-[330px] lg:shrink-0 lg:py-2">
-                  <div>
-                    <span className="inline-flex items-center gap-1.5 rounded-md bg-jt-sand px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-black">
-                      <Flame className="h-3.5 w-3.5 text-black" aria-hidden="true" />
-                      Dữ liệu ưu đãi mẫu
-                    </span>
-                    <h2
-                      id="heading-notable-deals"
-                      className="mt-3 font-display text-2xl font-extrabold tracking-tight text-jt-sand sm:text-3xl"
-                    >
-                      Ưu đãi công nghệ
-                    </h2>
-                    <p className="mt-2 text-sm leading-relaxed text-white/90">
-                      Tổng hợp linh kiện PC, laptop và màn hình đang có mức tiết kiệm rõ ràng trong danh mục demo của JATech.
-                    </p>
-                  </div>
-
-                  <div>
-                    <Link
-                      to="/uu-dai"
-                      className="inline-flex items-center gap-2 rounded-xl bg-jt-sand px-4 py-2.5 text-sm font-bold text-black transition-colors hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
-                    >
-                      Xem tất cả ưu đãi
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </div>
+            <div className="overflow-hidden rounded-2xl bg-jt-burgundy p-4 shadow-sm sm:p-5">
+              {/* Thanh tiêu đề trên cùng */}
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
+                <div className="flex flex-wrap items-center gap-3">
+                  <h2
+                    id="heading-notable-deals"
+                    className="font-display text-lg font-extrabold uppercase tracking-wide text-white sm:text-2xl"
+                  >
+                    Ưu đãi công nghệ — Giá tốt hôm nay
+                  </h2>
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-jt-sand px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-black">
+                    <Flame className="h-3.5 w-3.5 text-black" aria-hidden="true" />
+                    Dữ liệu ưu đãi mẫu
+                  </span>
                 </div>
 
-                {/* Carousel sản phẩm bên phải trên nền sáng */}
-                <div className="relative min-w-0 flex-1 rounded-xl bg-white/90 p-3 sm:p-4">
-                  <button
-                    type="button"
-                    onClick={() => scrollDeals('left')}
-                    aria-label="Xem ưu đãi trước"
-                    className="hidden md:flex absolute left-2 top-1/2 z-10 h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-jt-sand/40 bg-jt-navy text-white shadow-sm transition-colors hover:bg-jt-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-navy motion-reduce:transition-none"
-                  >
-                    <ChevronLeft className="h-5 w-5" aria-hidden="true" />
-                  </button>
-
-                  <div
-                    ref={dealsCarouselRef}
-                    className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 scrollbar-none sm:gap-3.5"
-                  >
-                    {dealProducts.map((deal) => {
-                      const discount = calcDiscountPercent(deal.price, deal.originalPrice)
-                      const savings =
-                        deal.originalPrice && deal.originalPrice > deal.price
-                          ? deal.originalPrice - deal.price
-                          : 0
-                      const thumb = getDealThumb(deal)
-
-                      return (
-                        <Link
-                          key={deal.id}
-                          to={`/san-pham/${deal.id}`}
-                          className="group flex w-[62%] shrink-0 snap-start flex-col justify-between rounded-xl border border-jt-sand bg-jt-sand-pastel p-3.5 shadow-xs transition-colors duration-[180ms] hover:border-jt-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-navy motion-reduce:transition-none sm:w-[235px] lg:w-[232px] xl:w-[242px]"
-                        >
-                          <div>
-                            <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg bg-white p-2">
-                              {discount !== null && (
-                                <span className="pointer-events-none absolute left-1.5 top-1.5 z-10 rounded bg-jt-navy px-2 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
-                                  -{discount}%
-                                </span>
-                              )}
-                              <img
-                                src={thumb}
-                                alt={deal.name}
-                                loading="lazy"
-                                className="h-full w-full object-contain transition-transform duration-[180ms] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                              />
-                            </div>
-
-                            <h3 className="mt-2.5 line-clamp-2 font-display text-sm font-bold leading-snug text-black group-hover:text-black">
-                              {deal.name}
-                            </h3>
-                            <p className="mt-1 line-clamp-1 text-xs text-jt-slate">
-                              {deal.shortSpec}
-                            </p>
-                          </div>
-
-                          <div className="mt-3 border-t border-jt-slate/10 pt-2.5">
-                            <div className="flex flex-wrap items-baseline gap-2">
-                              <span className="text-base font-extrabold text-jt-burgundy tabular-nums">
-                                {formatVnd(deal.price)}
-                              </span>
-                              {deal.originalPrice && (
-                                <span className="text-xs text-jt-slate/70 line-through tabular-nums">
-                                  {formatVnd(deal.originalPrice)}
-                                </span>
-                              )}
-                            </div>
-                            {savings > 0 && (
-                              <p className="mt-1 text-xs font-semibold text-jt-terracotta tabular-nums">
-                                Tiết kiệm {formatVnd(savings)}
-                              </p>
-                            )}
-                          </div>
-                        </Link>
-                      )
-                    })}
-                  </div>
-
-                  <button
-                    type="button"
-                    onClick={() => scrollDeals('right')}
-                    aria-label="Xem thêm ưu đãi"
-                    className="hidden md:flex absolute right-2 top-1/2 z-10 h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-jt-sand/40 bg-jt-navy text-white shadow-sm transition-colors hover:bg-jt-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-navy motion-reduce:transition-none"
-                  >
-                    <ChevronRight className="h-5 w-5" aria-hidden="true" />
-                  </button>
-                </div>
-              </div>
-            </div>
-          </ScrollReveal>
-        </section>
-
-        {/* 4. KHÁM PHÁ SẢN PHẨM THEO NHU CẦU (Apple + Samsung editorial campaign grid) */}
-        <section className="mt-16 sm:mt-20" aria-labelledby="heading-choose-by-need">
-          <ScrollReveal>
-            <div className="flex flex-wrap items-end justify-between gap-4">
-              <div>
-                <h2
-                  id="heading-choose-by-need"
-                  className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl"
-                >
-                  Chọn theo nhu cầu
-                </h2>
-                <p className="mt-1.5 text-sm text-jt-slate">
-                  Giải pháp PC, laptop và góc làm việc theo từng mục đích sử dụng.
-                </p>
-              </div>
-              <Link
-                to="/ho-tro"
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-black hover:text-jt-burgundy hover:underline sm:text-sm"
-              >
-                Tư vấn chọn máy
-                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-              </Link>
-            </div>
-          </ScrollReveal>
-
-          <div className="mt-6 grid gap-5 md:grid-cols-2 lg:gap-6">
-            {NEED_GROUPS.map((group, idx) => (
-              <ScrollReveal key={group.title} delayMs={idx * 100}>
                 <Link
-                  to={group.to}
-                  className="group relative flex min-h-[320px] flex-col justify-end overflow-hidden rounded-2xl bg-jt-navy sm:min-h-[380px] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
+                  to="/uu-dai"
+                  className="inline-flex items-center gap-1 text-xs font-bold uppercase tracking-wide text-white hover:text-jt-sand sm:text-sm"
                 >
-                  <img
-                    src={group.img}
-                    alt={group.title}
-                    loading="lazy"
-                    className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
-                  />
-                  <div
-                    aria-hidden="true"
-                    className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-transparent"
-                  />
-                  <div className="relative z-10 p-6 sm:p-8">
-                    <h3 className="font-display text-2xl font-extrabold tracking-tight text-white sm:text-[1.75rem]">
-                      {group.title}
-                    </h3>
-                    <p className="mt-2 max-w-md text-sm leading-relaxed text-white/85">
-                      {group.desc}
-                    </p>
-                    <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-4 py-1.5 text-xs font-semibold text-white backdrop-blur-xs transition-colors group-hover:bg-jt-burgundy">
-                      Khám phá ngay
-                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                    </span>
-                  </div>
+                  Xem tất cả ưu đãi
+                  <ChevronRight className="h-4 w-4" aria-hidden="true" />
                 </Link>
-              </ScrollReveal>
-            ))}
-          </div>
+              </div>
+
+              {/* Hàng carousel 6 thẻ sản phẩm Laptop nền trắng */}
+              <div className="relative px-1">
+                <button
+                  type="button"
+                  onClick={() => scrollDeals('left')}
+                  aria-label="Xem ưu đãi trước"
+                  className="hidden md:flex absolute -left-3 top-1/2 z-10 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-jt-slate/20 bg-white text-black shadow-md transition-colors hover:bg-jt-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+                >
+                  <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+                </button>
+
+                <div
+                  ref={dealsCarouselRef}
+                  className="flex snap-x snap-mandatory gap-3 overflow-x-auto pb-1 scrollbar-none"
+                >
+                  {dealProducts.map((deal) => {
+                    const discount = calcDiscountPercent(deal.price, deal.originalPrice)
+                    const savings =
+                      deal.originalPrice && deal.originalPrice > deal.price
+                        ? deal.originalPrice - deal.price
+                        : 0
+                    const thumb = getDealThumb(deal)
+
+                    return (
+                      <Link
+                        key={deal.id}
+                        to={`/san-pham/${deal.id}`}
+                        className="group flex w-[62%] shrink-0 snap-start flex-col justify-between rounded-xl bg-white p-3.5 shadow-xs transition-transform duration-[180ms] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:w-[215px] lg:w-[calc((100%-48px)/5)] xl:w-[calc((100%-60px)/6)]"
+                      >
+                        <div>
+                          <div className="relative flex aspect-[4/3] w-full items-center justify-center overflow-hidden rounded-lg bg-white p-1.5">
+                            {discount !== null && (
+                              <span className="pointer-events-none absolute left-1 top-1 z-10 rounded bg-jt-burgundy px-2 py-0.5 text-[11px] font-extrabold text-white tabular-nums">
+                                -{discount}%
+                              </span>
+                            )}
+                            <img
+                              src={thumb}
+                              alt={deal.name}
+                              loading="lazy"
+                              className="h-full w-full object-contain transition-transform duration-[180ms] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                            />
+                          </div>
+
+                          <h3 className="mt-2.5 line-clamp-2 min-h-[2.4rem] font-display text-[13px] font-bold leading-snug text-black group-hover:text-jt-burgundy">
+                            {deal.name}
+                          </h3>
+                          <p className="mt-1 line-clamp-1 text-[11px] text-jt-slate">
+                            {deal.brand} • {deal.shortSpec}
+                          </p>
+                        </div>
+
+                        <div className="mt-2.5 pt-1.5">
+                          <p className="text-base font-extrabold text-jt-burgundy tabular-nums">
+                            {formatVnd(deal.price)}
+                          </p>
+                          {deal.originalPrice && (
+                            <p className="mt-0.5 text-xs text-jt-slate/70 line-through tabular-nums">
+                              {formatVnd(deal.originalPrice)}
+                            </p>
+                          )}
+                          <div className="mt-2.5 rounded-full bg-jt-slate/10 px-2.5 py-1 text-center text-[11px] font-semibold text-black tabular-nums">
+                            {savings > 0 ? `Tiết kiệm ${formatVnd(savings)}` : deal.stockStatus}
+                          </div>
+                        </div>
+                      </Link>
+                    )
+                  })}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => scrollDeals('right')}
+                  aria-label="Xem thêm ưu đãi"
+                  className="hidden md:flex absolute -right-2 top-1/2 z-10 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-jt-slate/20 bg-white text-black shadow-md transition-colors hover:bg-jt-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+                >
+                  <ChevronRight className="h-5 w-5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+          </ScrollReveal>
         </section>
+
+        {/* 4. KHÁM PHÁ SẢN PHẨM THEO NHU CẦU (FeaturesTutti mosaic) */}
+        <FeaturesTutti />
       </div>
 
-      {/* 5. SẢN PHẨM ĐƯỢC QUAN TÂM (Amazon/Best Buy thực dụng) */}
-      <section
-        className="mt-16 border-y border-jt-slate/25 bg-jt-slate-tint sm:mt-20"
-        aria-labelledby="heading-featured-products"
-      >
-        <div className="mx-auto max-w-[1440px] px-3.5 py-14 sm:px-7 lg:px-12">
-          <ScrollReveal>
-            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-jt-slate/25 pb-4">
-              <div className="flex flex-wrap items-center gap-4">
-                <h2
-                  id="heading-featured-products"
-                  className="font-display text-xl font-bold tracking-tight text-black sm:text-2xl"
-                >
-                  Sản phẩm được quan tâm
-                </h2>
-                <div role="tablist" aria-label="Nhóm sản phẩm" className="flex gap-1.5">
-                  {[
-                    { id: 'bestseller' as const, label: 'Bán chạy' },
-                    { id: 'new' as const, label: 'Hàng mới' },
-                    { id: 'deal' as const, label: 'Đang ưu đãi' },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      role="tab"
-                      aria-selected={activeTab === tab.id}
-                      onClick={() => setActiveTab(tab.id)}
-                      className={`rounded-md px-3.5 py-1.5 text-xs font-semibold transition-colors sm:text-sm ${
-                        activeTab === tab.id
-                          ? 'bg-jt-navy text-white'
-                          : 'bg-white text-black hover:bg-jt-slate/25/60'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+      {/* 5. SẢN PHẨM ĐƯỢC QUAN TÂM (Torvex slanted sticky-scroll panels) */}
+      <CarCategoriesTorvex />
 
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => scrollCarousel('prev')}
-                  aria-label="Sản phẩm trước"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-jt-slate/35 bg-white text-black hover:bg-jt-sand/15"
-                >
-                  <ChevronLeft className="h-4 w-4" />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => scrollCarousel('next')}
-                  aria-label="Sản phẩm tiếp theo"
-                  className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-jt-slate/35 bg-white text-black hover:bg-jt-sand/15"
-                >
-                  <ChevronRight className="h-4 w-4" />
-                </button>
-              </div>
-            </div>
-
-            <div
-              ref={carouselRef}
-              className="mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3"
-            >
-              {displayedProducts.map((product) => (
-                <div
-                  key={product.id}
-                  className="w-[270px] shrink-0 snap-start sm:w-[290px] lg:w-[300px]"
-                >
-                  <ProductCard product={product} />
-                </div>
-              ))}
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
-
-      {/* 6. BUILD PC VÀ HỖ TRỢ (Apple/Samsung editorial + Best Buy) */}
-      <section className="bg-white" aria-labelledby="heading-build-pc-home">
-        <div className="mx-auto max-w-[1440px] px-3.5 py-16 sm:px-7 sm:py-20 lg:px-12">
-          <ScrollReveal>
-            <div className="grid items-stretch overflow-hidden rounded-2xl bg-jt-navy text-white lg:min-h-[420px] lg:grid-cols-12">
-              <div className="flex flex-col justify-center p-8 sm:p-12 lg:col-span-6 lg:p-14">
-                <h2
-                  id="heading-build-pc-home"
-                  className="font-display text-3xl font-extrabold tracking-tight text-jt-sand sm:text-4xl lg:leading-[1.15]"
-                >
-                  Tự Build PC theo nhu cầu &amp; ngân sách
-                </h2>
-                <p className="mt-3.5 max-w-lg text-sm leading-relaxed text-jt-sand/90 sm:text-base">
-                  Chọn nhanh cấu hình gợi ý cho học tập, gaming hoặc sáng tạo nội dung, hoặc tự
-                  phối từng linh kiện với công cụ kiểm tra tương thích socket, RAM và công suất nguồn.
-                </p>
-                <div className="mt-7">
-                  <Link
-                    to="/build-pc"
-                    className="inline-flex min-h-[44px] items-center gap-2 rounded-full bg-jt-burgundy px-7 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-jt-terracotta"
-                  >
-                    Bắt đầu Build PC
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                </div>
-              </div>
-              <div className="relative min-h-[260px] overflow-hidden lg:col-span-6">
-                <img
-                  src="/images/build-pc-showcase.jpg"
-                  alt="Bộ PC lắp ráp tại JATech"
-                  loading="lazy"
-                  className="h-full w-full object-cover"
-                />
-              </div>
-            </div>
-          </ScrollReveal>
-
-          {/* Hàng hỗ trợ ngắn */}
-          <ScrollReveal delayMs={80}>
-            <div className="mt-12 grid gap-6 border-t border-jt-slate/25 pt-8 md:grid-cols-3">
-              <Link to="/ho-tro" className="group block">
-                <h3 className="font-display text-sm font-bold text-black group-hover:text-jt-burgundy">
-                  Tư vấn cấu hình
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-jt-slate">
-                  Gợi ý laptop và bộ PC theo mục đích học tập, văn phòng, IT hoặc làm việc từ xa.
-                </p>
-              </Link>
-              <Link to="/build-pc" className="group block">
-                <h3 className="font-display text-sm font-bold text-black group-hover:text-jt-burgundy">
-                  Kiểm tra tương thích
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-jt-slate">
-                  Đối chiếu socket CPU/Mainboard, chuẩn RAM và công suất nguồn ngay trong công cụ Build PC.
-                </p>
-              </Link>
-              <Link to="/ho-tro" className="group block">
-                <h3 className="font-display text-sm font-bold text-black group-hover:text-jt-burgundy">
-                  Giao hàng và bảo hành
-                </h3>
-                <p className="mt-1 text-xs leading-relaxed text-jt-slate">
-                  Xem thông tin dự kiến và câu hỏi thường gặp về quy trình hỗ trợ sau mua.
-                </p>
-              </Link>
-            </div>
-          </ScrollReveal>
-        </div>
-      </section>
+      {/* 6. KỆ SẢN PHẨM THEO NHÓM */}
+      <ProductShelves />
 
       {/* Nút lên đầu trang khi cuộn */}
       {pastHero && (
