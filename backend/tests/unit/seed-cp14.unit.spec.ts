@@ -1,4 +1,6 @@
 import { SpecDataType } from '@prisma/client';
+import { spawnSync } from 'node:child_process';
+import * as path from 'node:path';
 import { buildSeedProducts } from '../../prisma/seed/products.seed';
 import { validateSeedInvocation } from '../../prisma/seed/seed-guard';
 import { SPEC_DEFINITIONS_BY_CATEGORY } from '../../prisma/seed/specs.seed';
@@ -109,6 +111,44 @@ describe('CP-14 Seed guards and catalog blueprint integrity', () => {
         }
       }
       expect(seenTypes.size).toBe(4);
+    });
+  });
+
+  describe('seed CLI storage driver guard (before PrismaClient)', () => {
+    const seedEntry = path.resolve(__dirname, '../../prisma/seed/seed.ts');
+    const tsNodeBin = path.resolve(__dirname, '../../node_modules/.bin/ts-node');
+
+    const runSeedCli = (args: string[], extraEnv: Record<string, string>) =>
+      spawnSync(tsNodeBin, [seedEntry, ...args], {
+        cwd: path.resolve(__dirname, '../..'),
+        env: {
+          ...process.env,
+          NODE_ENV: 'test',
+          DATABASE_URL: 'mysql://invalid:invalid@127.0.0.1:1/never_connected',
+          ...extraEnv,
+        },
+        encoding: 'utf8',
+        shell: process.platform === 'win32',
+      });
+
+    it('fails fast before PrismaClient when --catalog uses r2 with missing secret', () => {
+      const res = runSeedCli(['--catalog'], {
+        MEDIA_STORAGE_DRIVER: 'r2',
+        R2_ENDPOINT: 'https://account-id.r2.cloudflarestorage.com',
+        R2_BUCKET: 'ja-tech-staging-media',
+        R2_ACCESS_KEY_ID: 'fake-ak',
+        R2_SECRET_ACCESS_KEY: '',
+      });
+      expect(res.status).not.toBe(0);
+      expect(`${res.stdout}\n${res.stderr}`).toContain('R2_SECRET_ACCESS_KEY');
+    });
+
+    it('fails fast before PrismaClient when --catalog uses an unsupported driver', () => {
+      const res = runSeedCli(['--catalog'], {
+        MEDIA_STORAGE_DRIVER: 'invalid-driver',
+      });
+      expect(res.status).not.toBe(0);
+      expect(`${res.stdout}\n${res.stderr}`).toContain('Unsupported MEDIA_STORAGE_DRIVER');
     });
   });
 });

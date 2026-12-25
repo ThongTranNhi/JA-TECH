@@ -4,6 +4,7 @@ import { mkdtemp, readdir, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
 import sharp from 'sharp';
+import { LocalMediaStorageService } from '../../src/modules/storage/local-media-storage.service';
 import {
   detectImageFormat,
   generateStorageKey,
@@ -37,6 +38,7 @@ describe('CP-07 uploads (unit)', () => {
         uploadDir: tempDir,
         mediaBaseUrl: 'http://localhost:4000/media',
       }),
+      new LocalMediaStorageService(tempDir),
     );
   });
 

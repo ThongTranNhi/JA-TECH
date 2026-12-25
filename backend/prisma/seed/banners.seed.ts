@@ -1,4 +1,5 @@
 import { BannerPosition, PrismaClient } from '@prisma/client';
+import { MediaStorageDriver } from '../../src/modules/storage/media-storage.interface';
 import { ensurePlaceholderWebpBundle } from './assets.seed';
 import { GroupSeedStats, createGroupStats } from './seed-guard';
 
@@ -45,6 +46,7 @@ export async function seedBanners(
   prisma: PrismaClient,
   uploadDir: string,
   mediaBaseUrl: string,
+  storageDriver?: MediaStorageDriver,
 ): Promise<GroupSeedStats> {
   const stats = createGroupStats();
 
@@ -57,7 +59,13 @@ export async function seedBanners(
 
     if (byStorageKey.length === 1) {
       // Restore only missing WebP variants for seed-managed assets; never overwrite existing files or DB edits.
-      await ensurePlaceholderWebpBundle(uploadDir, mediaBaseUrl, banner.storageKey, banner.accentHex);
+      await ensurePlaceholderWebpBundle(
+        uploadDir,
+        mediaBaseUrl,
+        banner.storageKey,
+        banner.accentHex,
+        storageDriver,
+      );
       stats.existing += 1;
       continue;
     }
@@ -85,6 +93,7 @@ export async function seedBanners(
       mediaBaseUrl,
       banner.storageKey,
       banner.accentHex,
+      storageDriver,
     );
 
     await prisma.banner.create({

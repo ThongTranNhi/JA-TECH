@@ -1,4 +1,5 @@
 import { PrismaClient, ProductStatus } from '@prisma/client';
+import { MediaStorageDriver } from '../../src/modules/storage/media-storage.interface';
 import { ensurePlaceholderWebpBundle } from './assets.seed';
 import { GroupSeedStats, createGroupStats } from './seed-guard';
 import { SPEC_DEFINITIONS_BY_CATEGORY } from './specs.seed';
@@ -377,6 +378,7 @@ export async function seedProducts(
   specDefMap: Map<string, bigint>,
   uploadDir: string,
   mediaBaseUrl: string,
+  storageDriver?: MediaStorageDriver,
 ): Promise<GroupSeedStats> {
   const stats = createGroupStats();
   const blueprints = buildSeedProducts();
@@ -400,7 +402,13 @@ export async function seedProducts(
           select: { id: true },
         });
         if (seedImageRef) {
-          await ensurePlaceholderWebpBundle(uploadDir, mediaBaseUrl, bp.storageKey, bp.accentHex);
+          await ensurePlaceholderWebpBundle(
+            uploadDir,
+            mediaBaseUrl,
+            bp.storageKey,
+            bp.accentHex,
+            storageDriver,
+          );
         }
         stats.existing += 1;
       } else {
@@ -440,6 +448,7 @@ export async function seedProducts(
       mediaBaseUrl,
       bp.storageKey,
       bp.accentHex,
+      storageDriver,
     );
 
     await prisma.$transaction(async (tx) => {

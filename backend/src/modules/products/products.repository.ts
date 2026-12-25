@@ -1,8 +1,9 @@
-import { BadRequestException, ConflictException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { Prisma, ProductStatus, SpecDataType } from '@prisma/client';
 import { isDuplicateKeyError } from '../../common/utils/prisma-error.util';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import { MEDIA_STORAGE_DRIVER, MediaStorageDriver } from '../storage/media-storage.interface';
 import {
   SpecDefMeta,
   assertStorageKeyExists,
@@ -204,6 +205,7 @@ export class ProductsRepository {
   constructor(
     private readonly prisma: PrismaService,
     private readonly auditLogsService: AuditLogsService,
+    @Inject(MEDIA_STORAGE_DRIVER) private readonly storage: MediaStorageDriver,
   ) {}
 
   /** Queries public catalog products with exact visibility, typed spec filters, and stable sort. */
@@ -516,9 +518,9 @@ export class ProductsRepository {
     return this.prisma.$transaction(async (tx) => {
       await this.assertCategoryAndBrandActive(tx, input.categoryId, input.brandId);
 
-      // Verify uploaded image bundles on disk before writing any rows
+      // Verify uploaded image bundles in the active storage driver before writing any rows
       for (const img of input.images) {
-        await assertStorageKeyExists(input.uploadDir, img.storageKey);
+        await assertStorageKeyExists(this.storage, img.storageKey);
       }
 
       // Validate typed specs belong to the target category
@@ -647,7 +649,7 @@ export class ProductsRepository {
 
       if (patch.images !== undefined) {
         for (const img of patch.images) {
-          await assertStorageKeyExists(patch.uploadDir, img.storageKey);
+          await assertStorageKeyExists(this.storage, img.storageKey);
         }
       }
 

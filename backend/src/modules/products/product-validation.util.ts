@@ -1,7 +1,11 @@
-import { BadRequestException } from '@nestjs/common';
+import { BadGatewayException, BadRequestException } from '@nestjs/common';
 import { SpecDataType } from '@prisma/client';
-import { access } from 'node:fs/promises';
-import * as path from 'node:path';
+import {
+  MediaStorageDriver,
+  MediaStorageUpstreamError,
+  buildMediaObjectKey,
+  isValidStorageKey,
+} from '../storage/media-storage.interface';
 
 /** Minimal definition projection required to validate a product spec value. */
 export interface SpecDefMeta {
@@ -19,26 +23,32 @@ export interface NormalizedSpecValue {
   valueBoolean: boolean | null;
 }
 
-/** Verifies that processed thumb, medium, and large WebP files exist on disk for a storageKey. */
-export async function assertStorageKeyExists(uploadDir: string, storageKey: string): Promise<void> {
-  if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(storageKey)) {
+/** Verifies that processed thumb, medium, and large WebP objects exist in the active storage driver. */
+export async function assertStorageKeyExists(
+  storage: MediaStorageDriver,
+  storageKey: string,
+): Promise<void> {
+  if (!isValidStorageKey(storageKey)) {
     throw new BadRequestException({
       code: 'INVALID_IMAGE_STORAGE_KEY',
       message: `Invalid storageKey "${storageKey}"`,
     });
   }
-  const resolvedRoot = path.resolve(uploadDir);
-  const folder = path.resolve(resolvedRoot, storageKey);
-  if (!folder.startsWith(`${resolvedRoot}${path.sep}`)) {
-    throw new BadRequestException({
-      code: 'INVALID_IMAGE_STORAGE_KEY',
-      message: `Invalid storageKey "${storageKey}"`,
-    });
-  }
-  for (const variant of ['thumb.webp', 'medium.webp', 'large.webp']) {
+  for (const variant of ['thumb', 'medium', 'large'] as const) {
+    const objectKey = buildMediaObjectKey(storageKey, variant);
+    let found: boolean;
     try {
-      await access(path.join(folder, variant));
-    } catch {
+      found = await storage.exists(objectKey);
+    } catch (error) {
+      if (error instanceof MediaStorageUpstreamError) {
+        throw new BadGatewayException({
+          code: 'MEDIA_STORAGE_UNAVAILABLE',
+          message: 'Unable to verify uploaded image in media storage',
+        });
+      }
+      throw error;
+    }
+    if (!found) {
       throw new BadRequestException({
         code: 'IMAGE_STORAGE_KEY_NOT_FOUND',
         message: `Uploaded image "${storageKey}" does not exist or is incomplete`,
