@@ -18,6 +18,7 @@ import { ProductsModule } from './modules/products/products.module';
 import { ReportsModule } from './modules/reports/reports.module';
 import { RolesModule } from './modules/roles/roles.module';
 import { SpecificationsModule } from './modules/specifications/specifications.module';
+import { MediaStorageModule } from './modules/storage/media-storage.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { UsersModule } from './modules/users/users.module';
 import { PrismaModule } from './prisma/prisma.module';
@@ -32,6 +33,7 @@ import { PrismaModule } from './prisma/prisma.module';
     JwtModule.register({ global: true }),
     ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: 120 }]),
     PrismaModule,
+    MediaStorageModule,
     AuditLogsModule,
     RolesModule,
     UsersModule,

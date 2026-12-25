@@ -1,8 +1,12 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import { BadGatewayException, BadRequestException, Inject, Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
-import { mkdir, rm } from 'node:fs/promises';
-import * as path from 'node:path';
 import sharp, { Metadata } from 'sharp';
+import {
+  MEDIA_STORAGE_DRIVER,
+  MediaStorageDriver,
+  MediaStorageUpstreamError,
+  buildMediaObjectKey,
+} from '../storage/media-storage.interface';
 import { UploadImageResponseDto } from './dto/upload-image-response.dto';
 import { detectImageFormat, generateStorageKey, mimeMatchesFormat } from './image-validation.util';
 import {
@@ -15,12 +19,17 @@ import {
 /** Service validating uploaded images and converting them into four EXIF-stripped WebP variants. */
 @Injectable()
 export class UploadsService {
-  constructor(private readonly configService: ConfigService) {}
+  private readonly logger = new Logger(UploadsService.name);
+
+  constructor(
+    private readonly configService: ConfigService,
+    @Inject(MEDIA_STORAGE_DRIVER) private readonly storage: MediaStorageDriver,
+  ) {}
 
   /**
    * Validates MIME + magic bytes + dimensions (<= 4000px), rotates by EXIF orientation,
-   * strips all metadata, writes four WebP variants (quality 80, fit: inside, no enlargement),
-   * and removes the target folder cleanly if any error occurs.
+   * strips all metadata, renders four WebP variants (quality 80, fit: inside, no enlargement),
+   * writes all objects with `Content-Type: image/webp`, and cleans up written objects on error.
    */
   async processAndStoreImage(file: Express.Multer.File | undefined): Promise<UploadImageResponseDto> {
     if (!file || !file.buffer || file.buffer.length === 0) {
@@ -73,32 +82,78 @@ export class UploadsService {
       });
     }
 
-    const uploadDir = path.resolve(this.configService.get<string>('uploadDir') ?? './storage/uploads');
     const mediaBaseUrl = (this.configService.get<string>('mediaBaseUrl') ?? 'http://localhost:4000/media').replace(
       /\/+$/,
       '',
     );
     const storageKey = generateStorageKey(file.originalname);
-    const targetDir = path.join(uploadDir, storageKey);
 
+    // Render all four WebP buffers before writing anything to storage so corrupt inputs leave no residue.
+    const renderedVariants: Array<{ objectKey: string; buffer: Buffer }> = [];
     try {
-      await mkdir(targetDir, { recursive: true });
       for (const variant of IMAGE_VARIANTS) {
-        const destPath = path.join(targetDir, `${variant.key}.webp`);
-        await sharp(file.buffer, { failOn: 'error', limitInputPixels: maxPixels })
+        const buffer = await sharp(file.buffer, { failOn: 'error', limitInputPixels: maxPixels })
           .rotate()
           .resize(variant.width, variant.height, {
             fit: 'inside',
             withoutEnlargement: true,
           })
           .webp({ quality: WEBP_QUALITY })
-          .toFile(destPath);
+          .toBuffer();
+        renderedVariants.push({
+          objectKey: buildMediaObjectKey(storageKey, variant.key),
+          buffer,
+        });
       }
     } catch {
-      await rm(targetDir, { recursive: true, force: true });
       throw new BadRequestException({
         code: 'CORRUPT_IMAGE',
         message: 'Failed to process image file',
+      });
+    }
+
+    const attemptedKeys: string[] = [];
+    try {
+      for (const item of renderedVariants) {
+        // Track each key before putObject so a lost response after the backend stored it is still cleaned up.
+        attemptedKeys.push(item.objectKey);
+        await this.storage.putObject(item.objectKey, item.buffer, 'image/webp');
+      }
+    } catch (uploadError) {
+      const failedCleanupKeys: string[] = [];
+      for (const key of attemptedKeys) {
+        try {
+          await this.storage.deleteObject(key);
+        } catch {
+          failedCleanupKeys.push(key);
+        }
+      }
+
+      if (failedCleanupKeys.length > 0) {
+        this.logger.error(
+          JSON.stringify({
+            event: 'media_upload_cleanup_failed',
+            driver: this.storage.driverName,
+            storageKey,
+            failedKeys: failedCleanupKeys,
+          }),
+        );
+        throw new BadGatewayException({
+          code: 'MEDIA_UPLOAD_CLEANUP_FAILED',
+          message: `Failed to store image variants and could not clean up partial objects for "${storageKey}"`,
+        });
+      }
+
+      if (uploadError instanceof MediaStorageUpstreamError) {
+        throw new BadGatewayException({
+          code: 'MEDIA_STORAGE_UNAVAILABLE',
+          message: 'Failed to store image file in media storage',
+        });
+      }
+
+      throw new BadGatewayException({
+        code: 'MEDIA_STORAGE_ERROR',
+        message: 'Failed to store image file',
       });
     }
 

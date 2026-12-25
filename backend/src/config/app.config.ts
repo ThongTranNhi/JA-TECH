@@ -11,6 +11,11 @@ export interface AppConfig {
   uploadDir: string;
   uploadMaxSizeMb: number;
   mediaBaseUrl: string;
+  mediaStorageDriver: string;
+  r2Endpoint: string;
+  r2Bucket: string;
+  r2AccessKeyId: string;
+  r2SecretAccessKey: string;
   trustProxy: boolean;
 }
 
@@ -48,6 +53,11 @@ export function loadAppConfig(): AppConfig {
     uploadDir: process.env.UPLOAD_DIR ?? './storage/uploads',
     uploadMaxSizeMb,
     mediaBaseUrl,
+    mediaStorageDriver: (process.env.MEDIA_STORAGE_DRIVER ?? 'local').trim().toLowerCase() || 'local',
+    r2Endpoint: (process.env.R2_ENDPOINT ?? '').trim(),
+    r2Bucket: (process.env.R2_BUCKET ?? '').trim(),
+    r2AccessKeyId: (process.env.R2_ACCESS_KEY_ID ?? '').trim(),
+    r2SecretAccessKey: (process.env.R2_SECRET_ACCESS_KEY ?? '').trim(),
     trustProxy: process.env.TRUST_PROXY === '1' || process.env.TRUST_PROXY === 'true',
   };
 }

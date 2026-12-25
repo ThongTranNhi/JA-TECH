@@ -1,13 +1,18 @@
-import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
+import { BadGatewayException, BadRequestException, Inject, Injectable, NotFoundException } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { BannerPosition, Prisma } from '@prisma/client';
-import { access } from 'node:fs/promises';
-import * as path from 'node:path';
 import { buildPaginationMeta } from '../../common/dto/pagination-query.dto';
 import { PaginatedResult } from '../../common/interfaces/api-response.interface';
 import { parseBigIntId } from '../../common/utils/parse-bigint-id.util';
 import { PrismaService } from '../../prisma/prisma.service';
 import { AuditLogsService } from '../audit-logs/audit-logs.service';
+import {
+  MEDIA_STORAGE_DRIVER,
+  MediaStorageDriver,
+  MediaStorageUpstreamError,
+  buildMediaObjectKey,
+  isValidStorageKey,
+} from '../storage/media-storage.interface';
 import {
   CreateBannerDto,
   ListAdminBannersQueryDto,
@@ -194,6 +199,7 @@ export class BannersService {
     private readonly prisma: PrismaService,
     private readonly configService: ConfigService,
     private readonly auditLogsService: AuditLogsService,
+    @Inject(MEDIA_STORAGE_DRIVER) private readonly storage: MediaStorageDriver,
   ) {}
 
   /** Returns active banners visible at current time within [startsAt, endsAt). */
@@ -491,25 +497,28 @@ export class BannersService {
   }
 
   private async resolveAndVerifyBannerImageUrl(storageKey: string): Promise<string> {
-    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(storageKey)) {
+    if (!isValidStorageKey(storageKey)) {
       throw new BadRequestException({
         code: 'INVALID_IMAGE_STORAGE_KEY',
         message: `Invalid storageKey "${storageKey}"`,
       });
     }
 
-    const uploadDir = path.resolve(this.configService.get<string>('uploadDir') ?? './storage/uploads');
-    const folder = path.resolve(uploadDir, storageKey);
-    if (!folder.startsWith(`${uploadDir}${path.sep}`)) {
-      throw new BadRequestException({
-        code: 'INVALID_IMAGE_STORAGE_KEY',
-        message: `Invalid storageKey "${storageKey}"`,
-      });
-    }
-
+    const objectKey = buildMediaObjectKey(storageKey, 'banner');
+    let found: boolean;
     try {
-      await access(path.join(folder, 'banner.webp'));
-    } catch {
+      found = await this.storage.exists(objectKey);
+    } catch (error) {
+      if (error instanceof MediaStorageUpstreamError) {
+        throw new BadGatewayException({
+          code: 'MEDIA_STORAGE_UNAVAILABLE',
+          message: 'Unable to verify banner image in media storage',
+        });
+      }
+      throw error;
+    }
+
+    if (!found) {
       throw new BadRequestException({
         code: 'IMAGE_STORAGE_KEY_NOT_FOUND',
         message: `Uploaded banner image "${storageKey}/banner.webp" does not exist`,

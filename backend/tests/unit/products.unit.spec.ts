@@ -3,6 +3,7 @@ import { SpecDataType } from '@prisma/client';
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import * as path from 'node:path';
+import { LocalMediaStorageService } from '../../src/modules/storage/local-media-storage.service';
 import {
   SpecDefMeta,
   assertStorageKeyExists,
@@ -50,9 +51,10 @@ describe('CP-08 product validation (unit)', () => {
       await writeFile(path.join(target, 'medium.webp'), 'x');
       await writeFile(path.join(target, 'large.webp'), 'x');
 
-      await expect(assertStorageKeyExists(dir, key)).resolves.toBeUndefined();
-      await expect(assertStorageKeyExists(dir, 'missing-key')).rejects.toThrow(BadRequestException);
-      await expect(assertStorageKeyExists(dir, '../escape')).rejects.toThrow(BadRequestException);
+      const storage = new LocalMediaStorageService(dir);
+      await expect(assertStorageKeyExists(storage, key)).resolves.toBeUndefined();
+      await expect(assertStorageKeyExists(storage, 'missing-key')).rejects.toThrow(BadRequestException);
+      await expect(assertStorageKeyExists(storage, '../escape')).rejects.toThrow(BadRequestException);
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
