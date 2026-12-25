@@ -103,6 +103,11 @@ export function Footer() {
                   Tư vấn cấu hình &amp; Hỗ trợ
                 </Link>
               </li>
+              <li>
+                <Link to="/bao-hanh" className="hover:text-white transition-colors">
+                  Thông tin bảo hành
+                </Link>
+              </li>
               <li className="text-white/75">
                 Email (Placeholder): support@jatech-demo.example
               </li>

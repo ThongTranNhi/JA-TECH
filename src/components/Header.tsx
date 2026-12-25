@@ -95,12 +95,11 @@ const MEGA_MENUS: Record<string, MegaMenuData> = {
   },
 }
 
-const NAV_ITEMS = [
+const NAV_ITEMS: Array<{ label: string; to: string; hot?: boolean }> = [
   { label: 'Tất cả khuyến mãi', to: '/uu-dai' },
   { label: 'Tin tức-Review', to: '/tin-tuc' },
-  { label: 'Tra cứu bảo hành', to: '/ho-tro#bao-hanh' },
-  { label: 'Dịch vụ tận nhà', to: '/ho-tro#dich-vu' },
-  { label: 'Hàng cũ giá tốt', to: '/linh-kien-pc', hot: true },
+  { label: 'Tra cứu bảo hành', to: '/bao-hanh#tra-cuu' },
+  { label: 'Dịch vụ tận nhà', to: '/dich-vu-tan-nha' },
   { label: 'Build PC', to: '/build-pc' },
 ]
 

@@ -75,7 +75,7 @@ export function ProductCard({ product }: ProductCardProps) {
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+      <div className="flex flex-1 flex-col p-3">
         <div className="flex items-center justify-between gap-2 text-xs text-jt-slate">
           <span className="truncate font-medium">
             {product.brand} • {getCategoryName(product.category)}
@@ -128,17 +128,17 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.stockStatus}
           </p>
 
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex items-center gap-1.5">
             <Link
               to={`/san-pham/${product.id}`}
-              className="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-lg border border-jt-slate/35 px-3 text-xs font-semibold text-black transition-colors hover:border-jt-burgundy hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
+              className="inline-flex min-h-[36px] flex-1 items-center justify-center rounded-lg border border-jt-slate/35 px-2 text-[11px] font-semibold whitespace-nowrap text-black transition-colors hover:border-jt-burgundy hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
             >
               Chi tiết
             </Link>
             <button
               type="button"
               onClick={handleAdd}
-              className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-jt-navy px-3.5 text-xs font-semibold text-white transition-colors hover:bg-jt-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
+              className="inline-flex min-h-[36px] items-center justify-center rounded-lg bg-jt-navy px-2.5 text-[11px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-jt-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
             >
               Thêm vào giỏ
             </button>

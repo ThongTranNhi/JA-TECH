@@ -1,8 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   Check,
   ChevronDown,
+  ChevronUp,
   FilterX,
   Search,
   SlidersHorizontal,
@@ -15,6 +16,7 @@ import {
   type CategoryId,
   type NeedId,
 } from '../data/products'
+import { buildCatalogGuide } from '../data/catalogGuides'
 import { ProductCard } from '../components/ProductCard'
 
 interface CatalogPageProps {
@@ -70,6 +72,24 @@ function matchesPriceRange(price: number, range: PriceRange): boolean {
   return true
 }
 
+const PAGE_SIZE = 25
+
+function getPageNumbers(current: number, total: number): (number | 'ellipsis')[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1)
+  }
+  const pages: (number | 'ellipsis')[] = [1]
+  if (current > 3) pages.push('ellipsis')
+  const start = Math.max(2, current - 1)
+  const end = Math.min(total - 1, current + 1)
+  for (let i = start; i <= end; i += 1) {
+    pages.push(i)
+  }
+  if (current < total - 2) pages.push('ellipsis')
+  pages.push(total)
+  return pages
+}
+
 export function CatalogPage({ mode }: CatalogPageProps) {
   const [searchParams, setSearchParams] = useSearchParams()
 
@@ -87,7 +107,10 @@ export function CatalogPage({ mode }: CatalogPageProps) {
   const [expandedLists, setExpandedLists] = useState<Record<string, boolean>>({})
   const [specKeyword, setSpecKeyword] = useState<string>(initialQuery)
   const [sortBy, setSortBy] = useState<SortOption>('relevant')
+  const [currentPage, setCurrentPage] = useState<number>(1)
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false)
+  const [guideExpanded, setGuideExpanded] = useState(false)
+  const guideSectionRef = useRef<HTMLElement>(null)
 
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
     keyword: true,
@@ -101,7 +124,18 @@ export function CatalogPage({ mode }: CatalogPageProps) {
     setSelectedCategory((searchParams.get('category') as CategoryId | null) ?? 'all')
     setSelectedNeed((searchParams.get('need') as NeedId | null) ?? 'all')
     setSpecKeyword(searchParams.get('q') ?? '')
+    setCurrentPage(1)
+    setGuideExpanded(false)
   }, [searchParams])
+
+  useEffect(() => {
+    const onResetPage = () => {
+      setCurrentPage(1)
+      setGuideExpanded(false)
+    }
+    window.addEventListener('jatech:reset-page', onResetPage)
+    return () => window.removeEventListener('jatech:reset-page', onResetPage)
+  }, [])
 
   useEffect(() => {
     if (!mobileFiltersOpen) return
@@ -315,16 +349,21 @@ export function CatalogPage({ mode }: CatalogPageProps) {
     setSelectedBrand('all')
     setSelectedSpecs({})
     setCustomPrice(null)
+    setCurrentPage(1)
+    setGuideExpanded(false)
     syncUrlParams({ category: nextCategory })
   }
 
   function handleNeedChange(nextNeed: string) {
     setSelectedNeed(nextNeed)
+    setCurrentPage(1)
     syncUrlParams({ need: nextNeed })
   }
 
   function handleKeywordChange(value: string) {
     setSpecKeyword(value)
+    setCurrentPage(1)
+    setGuideExpanded(false)
     syncUrlParams({ q: value })
   }
 
@@ -337,6 +376,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
     setSelectedSpecs({})
     setSpecKeyword('')
     setSortBy('relevant')
+    setCurrentPage(1)
     setSearchParams({}, { replace: true })
   }
 
@@ -359,6 +399,30 @@ export function CatalogPage({ mode }: CatalogPageProps) {
         : 'Tìm kiếm sản phẩm'
 
   const pageTitle = activeCategoryMeta ? activeCategoryMeta.name : baseGroupTitle
+
+  const totalPages = Math.max(1, Math.ceil(filteredProducts.length / PAGE_SIZE))
+  const safePage = Math.min(currentPage, totalPages)
+  const paginatedProducts = useMemo(() => {
+    const start = (safePage - 1) * PAGE_SIZE
+    return filteredProducts.slice(start, start + PAGE_SIZE)
+  }, [filteredProducts, safePage])
+
+  function handlePageChange(page: number) {
+    const next = Math.max(1, Math.min(totalPages, page))
+    setCurrentPage(next)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  const guideContent = useMemo(
+    () =>
+      buildCatalogGuide({
+        categoryId: selectedCategory,
+        keyword: specKeyword,
+        pageTitle,
+        matchingProducts: filteredProducts,
+      }),
+    [selectedCategory, specKeyword, pageTitle, filteredProducts],
+  )
 
   const pageSubtitle = activeCategoryMeta
     ? activeCategoryMeta.description
@@ -959,11 +1023,63 @@ export function CatalogPage({ mode }: CatalogPageProps) {
           </div>
 
           {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
+                {paginatedProducts.map((product) => (
+                  <ProductCard key={product.id} product={product} />
+                ))}
+              </div>
+
+              {totalPages > 1 && (
+                <nav
+                  aria-label="Phân trang sản phẩm"
+                  className="mt-7 flex flex-wrap items-center justify-center gap-1.5"
+                >
+                  <button
+                    type="button"
+                    disabled={safePage <= 1}
+                    onClick={() => handlePageChange(safePage - 1)}
+                    className="inline-flex h-9 items-center justify-center rounded-lg border border-jt-slate/25 bg-white px-3.5 text-xs font-semibold text-black transition-colors hover:border-jt-burgundy hover:text-jt-burgundy disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Trước
+                  </button>
+
+                  {getPageNumbers(safePage, totalPages).map((item, idx) =>
+                    item === 'ellipsis' ? (
+                      <span
+                        key={`ellipsis-${idx}`}
+                        className="inline-flex h-9 w-8 items-center justify-center text-xs font-semibold text-jt-slate"
+                      >
+                        ...
+                      </span>
+                    ) : (
+                      <button
+                        key={item}
+                        type="button"
+                        onClick={() => handlePageChange(item)}
+                        aria-current={safePage === item ? 'page' : undefined}
+                        className={`inline-flex h-9 min-w-9 items-center justify-center rounded-lg border px-2.5 text-xs font-bold tabular-nums transition-colors ${
+                          safePage === item
+                            ? 'border-jt-burgundy bg-jt-burgundy-pastel/60 text-jt-burgundy'
+                            : 'border-jt-slate/25 bg-white text-black hover:border-jt-burgundy hover:text-jt-burgundy'
+                        }`}
+                      >
+                        {item}
+                      </button>
+                    ),
+                  )}
+
+                  <button
+                    type="button"
+                    disabled={safePage >= totalPages}
+                    onClick={() => handlePageChange(safePage + 1)}
+                    className="inline-flex h-9 items-center justify-center rounded-lg border border-jt-slate/25 bg-white px-3.5 text-xs font-semibold text-black transition-colors hover:border-jt-burgundy hover:text-jt-burgundy disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    Sau
+                  </button>
+                </nav>
+              )}
+            </>
           ) : (
             <div className="rounded-2xl border border-jt-slate/25 bg-white px-6 py-14 text-center">
               <p className="font-display text-lg font-bold text-black">
@@ -984,6 +1100,111 @@ export function CatalogPage({ mode }: CatalogPageProps) {
           )}
         </div>
       </div>
+
+      {/* 4. Thông tin về sản phẩm & hướng dẫn chọn mua (chỉ hiển thị ở trang 1) */}
+      {safePage === 1 && (
+        <section
+          ref={guideSectionRef}
+          className="mt-10 scroll-mt-28 rounded-xl border border-jt-slate/20 bg-white p-5 shadow-xs sm:p-8"
+          aria-labelledby="heading-catalog-guide"
+        >
+        <div className={`relative ${guideExpanded ? '' : 'max-h-[260px] overflow-hidden'}`}>
+          <h2
+            id="heading-catalog-guide"
+            className="font-display text-xl font-extrabold tracking-tight text-black sm:text-2xl"
+          >
+            {guideContent.title}
+          </h2>
+
+          <div className="mt-4 space-y-3">
+            {guideContent.blocks.map((block, idx) => {
+              if (block.kind === 'h2') {
+                return (
+                  <h3 key={idx} className="pt-3 font-display text-base font-bold text-black sm:text-lg">
+                    {block.text}
+                  </h3>
+                )
+              }
+              if (block.kind === 'h3') {
+                return (
+                  <h4 key={idx} className="pt-1.5 text-sm font-bold text-black">
+                    {block.text}
+                  </h4>
+                )
+              }
+              if (block.kind === 'li') {
+                return (
+                  <div key={idx} className="flex items-start gap-2.5 pl-2 text-sm leading-relaxed text-black/85">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-jt-burgundy" aria-hidden="true" />
+                    <p>{block.text}</p>
+                  </div>
+                )
+              }
+              if (block.kind === 'img' && block.image) {
+                return (
+                  <figure
+                    key={idx}
+                    className="my-4 overflow-hidden rounded-xl border border-jt-slate/15 bg-jt-slate-tint/35 p-3"
+                  >
+                    <img
+                      src={block.image.src}
+                      alt={block.image.alt}
+                      loading="lazy"
+                      className="mx-auto max-h-72 w-full rounded-lg object-contain"
+                    />
+                    {block.image.caption && (
+                      <figcaption className="mt-2 text-center text-xs font-medium text-jt-slate">
+                        {block.image.caption}
+                      </figcaption>
+                    )}
+                  </figure>
+                )
+              }
+              return (
+                <p key={idx} className="text-sm leading-relaxed text-black/85">
+                  {block.text}
+                </p>
+              )
+            })}
+          </div>
+
+          {!guideExpanded && (
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-white via-white/90 to-transparent"
+            />
+          )}
+        </div>
+
+        <div className="mt-4 flex justify-center">
+          <button
+            type="button"
+            onClick={() => {
+              if (guideExpanded) {
+                setGuideExpanded(false)
+                guideSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+              } else {
+                setGuideExpanded(true)
+              }
+            }}
+            aria-expanded={guideExpanded}
+            className="inline-flex items-center gap-1.5 rounded-lg border border-jt-slate/30 bg-white px-5 py-2 text-xs font-semibold text-black shadow-2xs transition-colors hover:border-jt-burgundy hover:text-jt-burgundy"
+          >
+            {guideExpanded ? (
+              <>
+                Thu gọn
+                <ChevronUp className="h-4 w-4" aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                Xem thêm
+                <ChevronDown className="h-4 w-4" aria-hidden="true" />
+              </>
+            )}
+          </button>
+        </div>
+      </section>
+      )}
 
       {/* Mobile Filter Drawer */}
       {mobileFiltersOpen && (
