@@ -1,20 +1,47 @@
-# Reverse proxy template (not active in Phase 0). Domains and TLS pending PM decision.
+# Reverse proxy template for JA-TECH MVP (topology: client -> Nginx -> Backend).
+# NOTE: Production hostnames and TLS termination are pending PM/Ops approval.
+# Security requirements:
+#   - Do NOT publish Backend port 4000 to the host or public internet in production.
+#     Keep Backend strictly on the internal Docker bridge network so only Nginx can reach it
+#     (or block inbound TCP/4000 at the host firewall / security group).
+#   - Nginx OVERWRITES X-Forwarded-For with $remote_addr on /api/ and /media/ routes so
+#     client-spoofed headers cannot bypass per-IP rate limits when Backend sets TRUST_PROXY=1.
+
 server {
     listen 80;
     server_name _;
-    client_max_body_size 10m;
+
+    # Allows UPLOAD_MAX_SIZE_MB=5 plus multipart form-data overhead, blocking oversized uploads at the proxy.
+    client_max_body_size 6m;
 
     location /api/ {
         proxy_pass http://backend:4000;
+        proxy_http_version 1.1;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 30s;
+    }
+
+    location /media/ {
+        proxy_pass http://backend:4000;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $remote_addr;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_connect_timeout 5s;
+        proxy_read_timeout 30s;
     }
 
     location / {
         proxy_pass http://frontend:3000;
+        proxy_http_version 1.1;
         proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 }

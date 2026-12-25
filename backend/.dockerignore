@@ -1,0 +1,24 @@
+# Dependencies & build outputs
+node_modules
+dist
+coverage
+
+# Secrets & local environment files
+.env
+.env.*
+!.env.example
+
+# Host upload storage (must be mounted as volume at runtime)
+storage/uploads
+storage/*
+
+# Tests, docs, logs, editor & VCS metadata
+tests
+**/*.spec.ts
+**/*.e2e-spec.ts
+*.log
+.git
+.gitignore
+README.md
+AGENTS.md
+backend_plan.md

@@ -1,5 +1,9 @@
-// Prisma schema – Phase 0 contains only generator and datasource.
-// Models will be added in Phase 1 following docs/database/DATABASE_CONVENTION.md.
+// Prisma schema — JA-TECH MVP (18 tables)
+// Conventions: docs/database/DATABASE_CONVENTION.md
+//   - MySQL 8.x (utf8mb4), snake_case tables/columns, UNSIGNED BIGINT AUTO_INCREMENT PK/FK
+//   - Money stored as DECIMAL(15, 0) (integer VND)
+//   - Soft delete via nullable deleted_at on core business entities
+//   - Order items preserve product snapshots; orders use composite (user_id, idempotency_key)
 
 generator client {
   provider = "prisma-client-js"
@@ -8,4 +12,447 @@ generator client {
 datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum RoleCode {
+  CUSTOMER
+  STAFF
+  ADMIN
+}
+
+enum ProductStatus {
+  DRAFT
+  ACTIVE
+  INACTIVE
+}
+
+enum SpecDataType {
+  TEXT
+  NUMBER
+  BOOLEAN
+  ENUM
+}
+
+enum InventoryChangeReason {
+  RESTOCK
+  ORDER_DEDUCT
+  ORDER_CANCEL_RESTORE
+  ADJUSTMENT
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  SHIPPING
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  COD
+  DEMO_ONLINE
+}
+
+enum PaymentStatus {
+  UNPAID
+  DEMO_PAID
+  PAID
+  VOID
+}
+
+enum BannerPosition {
+  HOME_HERO
+  HOME_PROMO
+}
+
+// ---------------------------------------------------------------------------
+// 1. Auth & RBAC (3 tables)
+// ---------------------------------------------------------------------------
+
+model Role {
+  id          BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  code        RoleCode @unique(map: "uq_roles_code")
+  name        String   @db.VarChar(100)
+  description String?  @db.VarChar(255)
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @updatedAt @map("updated_at")
+
+  users User[]
+
+  @@map("roles")
+}
+
+model User {
+  id           BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  roleId       BigInt    @map("role_id") @db.UnsignedBigInt
+  email        String    @unique(map: "uq_users_email") @db.VarChar(255)
+  passwordHash String    @map("password_hash") @db.VarChar(255)
+  fullName     String    @map("full_name") @db.VarChar(150)
+  phone        String?   @db.VarChar(30)
+  isActive     Boolean   @default(true) @map("is_active")
+  createdAt    DateTime  @default(now()) @map("created_at")
+  updatedAt    DateTime  @updatedAt @map("updated_at")
+  deletedAt    DateTime? @map("deleted_at")
+
+  role               Role                 @relation(fields: [roleId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  refreshTokens      RefreshToken[]
+  cart               Cart?
+  orders             Order[]
+  orderStatusChanges OrderStatusHistory[] @relation("OrderStatusChangedBy")
+  inventoryLogs      InventoryLog[]       @relation("InventoryLogActor")
+  auditLogs          AuditLog[]
+
+  @@index([roleId], map: "idx_users_role_id")
+  @@index([deletedAt], map: "idx_users_deleted_at")
+  @@map("users")
+}
+
+model RefreshToken {
+  id        BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  userId    BigInt    @map("user_id") @db.UnsignedBigInt
+  tokenHash String    @unique(map: "uq_refresh_tokens_token_hash") @map("token_hash") @db.VarChar(255)
+  expiresAt DateTime  @map("expires_at")
+  revokedAt DateTime? @map("revoked_at")
+  userAgent String?   @map("user_agent") @db.VarChar(255)
+  ipAddress String?   @map("ip_address") @db.VarChar(45)
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([userId], map: "idx_refresh_tokens_user_id")
+  @@index([expiresAt], map: "idx_refresh_tokens_expires_at")
+  @@map("refresh_tokens")
+}
+
+// ---------------------------------------------------------------------------
+// 2. Catalog (4 tables)
+// ---------------------------------------------------------------------------
+
+model Category {
+  id          BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  parentId    BigInt?   @map("parent_id") @db.UnsignedBigInt
+  slug        String    @unique(map: "uq_categories_slug") @db.VarChar(150)
+  name        String    @db.VarChar(150)
+  description String?   @db.Text
+  imageUrl    String?   @map("image_url") @db.VarChar(500)
+  sortOrder   Int       @default(0) @map("sort_order")
+  isActive    Boolean   @default(true) @map("is_active")
+  createdAt   DateTime  @default(now()) @map("created_at")
+  updatedAt   DateTime  @updatedAt @map("updated_at")
+  deletedAt   DateTime? @map("deleted_at")
+
+  parent          Category?        @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  children        Category[]       @relation("CategoryTree")
+  products        Product[]
+  specDefinitions SpecDefinition[]
+
+  @@index([parentId], map: "idx_categories_parent_id")
+  @@index([isActive, sortOrder], map: "idx_categories_active_sort")
+  @@index([deletedAt], map: "idx_categories_deleted_at")
+  @@map("categories")
+}
+
+model Brand {
+  id        BigInt    @id @default(autoincrement()) @db.UnsignedBigInt
+  slug      String    @unique(map: "uq_brands_slug") @db.VarChar(150)
+  name      String    @db.VarChar(150)
+  logoUrl   String?   @map("logo_url") @db.VarChar(500)
+  isActive  Boolean   @default(true) @map("is_active")
+  createdAt DateTime  @default(now()) @map("created_at")
+  updatedAt DateTime  @updatedAt @map("updated_at")
+  deletedAt DateTime? @map("deleted_at")
+
+  products Product[]
+
+  @@index([isActive], map: "idx_brands_is_active")
+  @@index([deletedAt], map: "idx_brands_deleted_at")
+  @@map("brands")
+}
+
+model Product {
+  id            BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  sku           String        @unique(map: "uq_products_sku") @db.VarChar(100)
+  slug          String        @unique(map: "uq_products_slug") @db.VarChar(200)
+  categoryId    BigInt        @map("category_id") @db.UnsignedBigInt
+  brandId       BigInt        @map("brand_id") @db.UnsignedBigInt
+  name          String        @db.VarChar(255)
+  shortSpecs    String?       @map("short_specs") @db.VarChar(500)
+  description   String?       @db.LongText
+  price         Decimal       @db.Decimal(15, 0)
+  originalPrice Decimal?      @map("original_price") @db.Decimal(15, 0)
+  status        ProductStatus @default(DRAFT)
+  isFeatured    Boolean       @default(false) @map("is_featured")
+  createdAt     DateTime      @default(now()) @map("created_at")
+  updatedAt     DateTime      @updatedAt @map("updated_at")
+  deletedAt     DateTime?     @map("deleted_at")
+
+  category   Category       @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  brand      Brand          @relation(fields: [brandId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  images     ProductImage[]
+  specs      ProductSpec[]
+  inventory  Inventory?
+  cartItems  CartItem[]
+  orderItems OrderItem[]
+
+  @@index([categoryId], map: "idx_products_category_id")
+  @@index([brandId], map: "idx_products_brand_id")
+  @@index([status, price], map: "idx_products_status_price")
+  @@index([isFeatured], map: "idx_products_is_featured")
+  @@index([deletedAt], map: "idx_products_deleted_at")
+  @@map("products")
+}
+
+model ProductImage {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  productId  BigInt   @map("product_id") @db.UnsignedBigInt
+  storageKey String   @map("storage_key") @db.VarChar(255)
+  urlThumb   String   @map("url_thumb") @db.VarChar(500)
+  urlMedium  String   @map("url_medium") @db.VarChar(500)
+  urlLarge   String   @map("url_large") @db.VarChar(500)
+  altText    String?  @map("alt_text") @db.VarChar(255)
+  isPrimary  Boolean  @default(false) @map("is_primary")
+  sortOrder  Int      @default(0) @map("sort_order")
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@index([productId, isPrimary, sortOrder], map: "idx_product_images_product_primary_sort")
+  @@map("product_images")
+}
+
+// ---------------------------------------------------------------------------
+// 3. Typed Specifications (2 tables)
+// ---------------------------------------------------------------------------
+
+model SpecDefinition {
+  id           BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  categoryId   BigInt       @map("category_id") @db.UnsignedBigInt
+  code         String       @db.VarChar(100)
+  label        String       @db.VarChar(150)
+  dataType     SpecDataType @map("data_type")
+  unit         String?      @db.VarChar(50)
+  enumOptions  Json?        @map("enum_options")
+  isFilterable Boolean      @default(false) @map("is_filterable")
+  sortOrder    Int          @default(0) @map("sort_order")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  category     Category      @relation(fields: [categoryId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  productSpecs ProductSpec[]
+
+  @@unique([categoryId, code], map: "uq_spec_definitions_category_code")
+  @@index([categoryId, isFilterable, sortOrder], map: "idx_spec_definitions_cat_filter_sort")
+  @@map("spec_definitions")
+}
+
+model ProductSpec {
+  id               BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  productId        BigInt   @map("product_id") @db.UnsignedBigInt
+  specDefinitionId BigInt   @map("spec_definition_id") @db.UnsignedBigInt
+  valueText        String?  @map("value_text") @db.VarChar(255)
+  valueNumber      Decimal? @map("value_number") @db.Decimal(15, 4)
+  valueBoolean     Boolean? @map("value_boolean")
+  createdAt        DateTime @default(now()) @map("created_at")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  product        Product        @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  specDefinition SpecDefinition @relation(fields: [specDefinitionId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@unique([productId, specDefinitionId], map: "uq_product_specs_product_spec_def")
+  @@index([specDefinitionId, valueNumber], map: "idx_product_specs_def_number")
+  @@index([specDefinitionId, valueText], map: "idx_product_specs_def_text")
+  @@index([specDefinitionId, valueBoolean], map: "idx_product_specs_def_boolean")
+  @@map("product_specs")
+}
+
+// ---------------------------------------------------------------------------
+// 4. Inventory (2 tables)
+// ---------------------------------------------------------------------------
+
+model Inventory {
+  id                BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  productId         BigInt   @unique(map: "uq_inventory_product_id") @map("product_id") @db.UnsignedBigInt
+  stockQuantity     Int      @default(0) @map("stock_quantity") @db.UnsignedInt
+  reservedQuantity  Int      @default(0) @map("reserved_quantity") @db.UnsignedInt
+  lowStockThreshold Int      @default(5) @map("low_stock_threshold") @db.UnsignedInt
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @updatedAt @map("updated_at")
+
+  product Product        @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  logs    InventoryLog[]
+
+  @@index([stockQuantity, lowStockThreshold], map: "idx_inventory_stock_threshold")
+  @@map("inventory")
+}
+
+model InventoryLog {
+  id            BigInt                @id @default(autoincrement()) @db.UnsignedBigInt
+  inventoryId   BigInt                @map("inventory_id") @db.UnsignedBigInt
+  actorId       BigInt?               @map("actor_id") @db.UnsignedBigInt
+  changeAmount  Int                   @map("change_amount")
+  reason        InventoryChangeReason
+  referenceCode String?               @map("reference_code") @db.VarChar(100)
+  note          String?               @db.VarChar(255)
+  createdAt     DateTime              @default(now()) @map("created_at")
+  updatedAt     DateTime              @updatedAt @map("updated_at")
+
+  inventory Inventory @relation(fields: [inventoryId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  actor     User?     @relation("InventoryLogActor", fields: [actorId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([inventoryId, createdAt], map: "idx_inventory_logs_inventory_created")
+  @@index([actorId], map: "idx_inventory_logs_actor_id")
+  @@index([referenceCode], map: "idx_inventory_logs_reference_code")
+  @@map("inventory_logs")
+}
+
+// ---------------------------------------------------------------------------
+// 5. Cart & Orders (5 tables)
+// ---------------------------------------------------------------------------
+
+model Cart {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  userId    BigInt   @unique(map: "uq_carts_user_id") @map("user_id") @db.UnsignedBigInt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user  User       @relation(fields: [userId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  items CartItem[]
+
+  @@map("carts")
+}
+
+model CartItem {
+  id        BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  cartId    BigInt   @map("cart_id") @db.UnsignedBigInt
+  productId BigInt   @map("product_id") @db.UnsignedBigInt
+  quantity  Int      @db.UnsignedInt
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  cart    Cart    @relation(fields: [cartId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+
+  @@unique([cartId, productId], map: "uq_cart_items_cart_product")
+  @@index([productId], map: "idx_cart_items_product_id")
+  @@map("cart_items")
+}
+
+model Order {
+  id              BigInt        @id @default(autoincrement()) @db.UnsignedBigInt
+  orderCode       String        @unique(map: "uq_orders_order_code") @map("order_code") @db.VarChar(50)
+  userId          BigInt        @map("user_id") @db.UnsignedBigInt
+  idempotencyKey  String?       @map("idempotency_key") @db.VarChar(100)
+  status          OrderStatus   @default(PENDING)
+  paymentMethod   PaymentMethod @default(COD) @map("payment_method")
+  paymentStatus   PaymentStatus @default(UNPAID) @map("payment_status")
+  subtotal        Decimal       @db.Decimal(15, 0)
+  shippingFee     Decimal       @default(0) @map("shipping_fee") @db.Decimal(15, 0)
+  totalAmount     Decimal       @map("total_amount") @db.Decimal(15, 0)
+  shippingName    String        @map("shipping_name") @db.VarChar(150)
+  shippingPhone   String        @map("shipping_phone") @db.VarChar(30)
+  shippingAddress String        @map("shipping_address") @db.VarChar(500)
+  note            String?       @db.VarChar(500)
+  cancelledReason String?       @map("cancelled_reason") @db.VarChar(500)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  deletedAt       DateTime?     @map("deleted_at")
+
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  items         OrderItem[]
+  statusHistory OrderStatusHistory[]
+
+  // Composite unique ensures idempotency keys are scoped per user (CP-11)
+  @@unique([userId, idempotencyKey], map: "uq_orders_user_idempotency_key")
+  @@index([userId, createdAt], map: "idx_orders_user_created")
+  @@index([status, createdAt], map: "idx_orders_status_created")
+  @@index([paymentStatus], map: "idx_orders_payment_status")
+  @@index([deletedAt], map: "idx_orders_deleted_at")
+  @@map("orders")
+}
+
+model OrderItem {
+  id                   BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  orderId              BigInt   @map("order_id") @db.UnsignedBigInt
+  productId            BigInt   @map("product_id") @db.UnsignedBigInt
+  productNameSnapshot  String   @map("product_name_snapshot") @db.VarChar(255)
+  productSkuSnapshot   String   @map("product_sku_snapshot") @db.VarChar(100)
+  productImageSnapshot String?  @map("product_image_snapshot") @db.VarChar(500)
+  unitPriceSnapshot    Decimal  @map("unit_price_snapshot") @db.Decimal(15, 0)
+  quantity             Int      @db.UnsignedInt
+  lineTotal            Decimal  @map("line_total") @db.Decimal(15, 0)
+  createdAt            DateTime @default(now()) @map("created_at")
+  updatedAt            DateTime @updatedAt @map("updated_at")
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+
+  @@index([orderId], map: "idx_order_items_order_id")
+  @@index([productId], map: "idx_order_items_product_id")
+  @@map("order_items")
+}
+
+model OrderStatusHistory {
+  id         BigInt       @id @default(autoincrement()) @db.UnsignedBigInt
+  orderId    BigInt       @map("order_id") @db.UnsignedBigInt
+  fromStatus OrderStatus? @map("from_status")
+  toStatus   OrderStatus  @map("to_status")
+  changedBy  BigInt?      @map("changed_by") @db.UnsignedBigInt
+  note       String?      @db.VarChar(500)
+  createdAt  DateTime     @default(now()) @map("created_at")
+  updatedAt  DateTime     @updatedAt @map("updated_at")
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade, onUpdate: Cascade)
+  actor User? @relation("OrderStatusChangedBy", fields: [changedBy], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([orderId, createdAt], map: "idx_order_status_history_order_created")
+  @@index([changedBy], map: "idx_order_status_history_changed_by")
+  @@map("order_status_history")
+}
+
+// ---------------------------------------------------------------------------
+// 6. Banners & Audit Logs (2 tables)
+// ---------------------------------------------------------------------------
+
+model Banner {
+  id        BigInt         @id @default(autoincrement()) @db.UnsignedBigInt
+  title     String         @db.VarChar(200)
+  subtitle  String?        @db.VarChar(300)
+  imageUrl  String         @map("image_url") @db.VarChar(500)
+  linkUrl   String?        @map("link_url") @db.VarChar(500)
+  position  BannerPosition @default(HOME_HERO)
+  sortOrder Int            @default(0) @map("sort_order")
+  isActive  Boolean        @default(true) @map("is_active")
+  startsAt  DateTime?      @map("starts_at")
+  endsAt    DateTime?      @map("ends_at")
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  @@index([position, isActive, sortOrder], map: "idx_banners_pos_active_sort")
+  @@map("banners")
+}
+
+model AuditLog {
+  id         BigInt   @id @default(autoincrement()) @db.UnsignedBigInt
+  actorId    BigInt?  @map("actor_id") @db.UnsignedBigInt
+  action     String   @db.VarChar(100)
+  entityType String   @map("entity_type") @db.VarChar(100)
+  entityId   String?  @map("entity_id") @db.VarChar(100)
+  beforeData Json?    @map("before_data")
+  afterData  Json?    @map("after_data")
+  ipAddress  String?  @map("ip_address") @db.VarChar(45)
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+
+  @@index([actorId, createdAt], map: "idx_audit_logs_actor_created")
+  @@index([entityType, entityId], map: "idx_audit_logs_entity")
+  @@index([action], map: "idx_audit_logs_action")
+  @@map("audit_logs")
 }
