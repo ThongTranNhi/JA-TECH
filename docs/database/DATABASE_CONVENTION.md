@@ -24,9 +24,9 @@
 - `deleted_at` (nullable) cho bảng cần soft delete (products, users, orders...).
 - Tiền tệ: `DECIMAL(15,0)` hoặc `BIGINT` (VND) – không dùng FLOAT/DOUBLE.
 
-## 4. Khóa chính (chờ PM phê duyệt)
+## 4. Khóa chính
 
-Đề xuất: `BIGINT UNSIGNED AUTO_INCREMENT` cho bảng nội bộ; mã công khai (mã đơn hàng, slug) tách riêng cột `code`/`slug` để không lộ ID tuần tự.
+Người phụ trách Backend đã chốt tại CP-02 dùng `BIGINT UNSIGNED AUTO_INCREMENT` cho khóa chính nội bộ. Khóa ngoại tham chiếu dùng `BIGINT UNSIGNED` cùng kiểu với khóa chính. Trong Prisma, dùng `BigInt @db.UnsignedBigInt` và chỉ thêm `@default(autoincrement())` cho khóa chính. Dùng mã công khai hoặc slug riêng khi cần định danh tài nguyên qua API.
 
 ## 5. Migration
 
