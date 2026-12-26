@@ -3,7 +3,9 @@ import { useRef, useState, type SyntheticEvent } from 'react'
 const cutoutCache = new Map<string, string | null>()
 
 function removeLightBackground(image: HTMLImageElement): string | null {
-  const maxEdge = 1400
+  // Product cards render these at a few hundred pixels; processing full-size
+  // catalog images here needlessly blocks the main thread while scrolling.
+  const maxEdge = 400
   const scale = Math.min(1, maxEdge / Math.max(image.naturalWidth, image.naturalHeight))
   const width = Math.max(1, Math.round(image.naturalWidth * scale))
   const height = Math.max(1, Math.round(image.naturalHeight * scale))
@@ -64,7 +66,7 @@ function removeLightBackground(image: HTMLImageElement): string | null {
 
   if (tail < total * 0.01) return null
   context.putImageData(pixels, 0, 0)
-  return canvas.toDataURL('image/png')
+  return canvas.toDataURL('image/webp', 0.9)
 }
 
 interface ProductCutoutImageProps {
@@ -88,14 +90,22 @@ export function ProductCutoutImage({ src, alt, className, onError }: ProductCuto
   function handleLoad(event: SyntheticEvent<HTMLImageElement>) {
     if (processed.current.has(src) || cutoutCache.has(src)) return
     processed.current.add(src)
-    try {
-      const cutout = removeLightBackground(event.currentTarget)
-      cutoutCache.set(src, cutout)
-      if (cutout) {
-        setCutoutMap((prev) => ({ ...prev, [src]: cutout }))
+    const imgEl = event.currentTarget
+    const run = () => {
+      try {
+        const cutout = removeLightBackground(imgEl)
+        cutoutCache.set(src, cutout)
+        if (cutout) {
+          setCutoutMap((prev) => ({ ...prev, [src]: cutout }))
+        }
+      } catch {
+        cutoutCache.set(src, null)
       }
-    } catch {
-      cutoutCache.set(src, null)
+    }
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(run, { timeout: 300 })
+    } else {
+      setTimeout(run, 16)
     }
   }
 
@@ -104,6 +114,7 @@ export function ProductCutoutImage({ src, alt, className, onError }: ProductCuto
       src={displaySrc}
       alt={alt}
       loading="lazy"
+      decoding="async"
       onLoad={handleLoad}
       onError={onError}
       className={className}

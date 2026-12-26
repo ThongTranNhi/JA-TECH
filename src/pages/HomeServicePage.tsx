@@ -8,7 +8,6 @@ import {
   CircleHelp,
   Cpu,
   MapPin,
-  ShieldCheck,
   Sparkles,
   Wrench,
 } from 'lucide-react'
@@ -48,29 +47,34 @@ const SERVICE_OPTIONS = [
   },
 ]
 
-const STEPS = [
-  { number: '01', title: 'Chọn hạng mục', text: 'Chia sẻ thiết bị và công việc bạn cần hỗ trợ.' },
-  { number: '02', title: 'Gửi thông tin', text: 'Mô tả lỗi, địa điểm và khung giờ mong muốn.' },
-  { number: '03', title: 'JATech xác nhận', text: 'Phạm vi, lịch và chi phí cần được xác nhận trước.' },
-  { number: '04', title: 'Thực hiện dịch vụ', text: 'Kỹ thuật viên xử lý theo nội dung đã thống nhất.' },
-]
-
 const FAQS = [
   {
     q: 'Gửi yêu cầu có đồng nghĩa với việc đã đặt lịch thành công không?',
-    a: 'Chưa. Lịch chỉ được xác nhận sau khi thông tin, khu vực, hạng mục và chi phí được trao đổi với JATech.',
+    a: 'Chưa. Sau khi bạn gửi thông tin, JATech sẽ liên hệ xác nhận lại tình trạng thiết bị, khu vực hỗ trợ, khung giờ hẹn và báo giá trọn gói trước khi cử kỹ thuật viên.',
   },
   {
-    q: 'Dịch vụ tận nhà hỗ trợ thiết bị nào?',
-    a: 'Các hạng mục trên trang là nhóm dịch vụ tham khảo cho PC, laptop và thiết bị ngoại vi. Khả năng hỗ trợ cụ thể cần được xác nhận theo thiết bị và địa điểm.',
+    q: 'Những trường hợp nào được miễn phí dịch vụ tận nhà trong 30 ngày đầu?',
+    a: 'PC hoặc Laptop mua tại JATech trong vòng 30 ngày kể từ ngày nhận máy (dữ liệu mẫu) sẽ được miễn phí công kiểm tra và phí di chuyển khi phát sinh lỗi kỹ thuật hoặc cần hỗ trợ ban đầu.',
   },
   {
-    q: 'Chi phí được tính như thế nào?',
-    a: 'Chi phí có thể phụ thuộc vào hạng mục, vật tư cần dùng và địa điểm. Hãy yêu cầu xác nhận chi phí trước khi đồng ý thực hiện.',
+    q: 'Dịch vụ tận nhà hỗ trợ những thiết bị và hạng mục nào?',
+    a: 'JATech hỗ trợ tại nhà cho PC để bàn, Laptop, màn hình và thiết bị ngoại vi với các hạng mục: kiểm tra xử lý sự cố, vệ sinh & tra keo tản nhiệt, lắp đặt nâng cấp RAM/SSD/VGA và thiết lập góc làm việc.',
+  },
+  {
+    q: 'Chi phí dịch vụ tận nhà được tính như thế nào?',
+    a: 'Chi phí = Phí di chuyển + Phí kỹ thuật + Linh kiện thay thế (nếu có). Theo bảng tham khảo mẫu, phí di chuyển là 10.000đ/km (tối thiểu 40.000đ, tối đa 500.000đ) và mọi khoản phí đều được báo rõ trước khi thực hiện.',
+  },
+  {
+    q: 'Khu vực cách trung tâm trên 50 km có được hỗ trợ không?',
+    a: 'Hiện dịch vụ kỹ thuật viên đến tận nơi áp dụng trong bán kính dưới 50 km. Nếu ở khu vực xa hơn, bạn có thể đóng gói chống sốc và gửi máy về trung tâm bảo hành JATech để được kiểm tra miễn phí.',
+  },
+  {
+    q: 'Nếu lắp đặt hoặc nâng cấp linh kiện tại nhà thì chế độ bảo hành ra sao?',
+    a: 'Linh kiện mới lắp đặt vẫn được hưởng nguyên thời hạn bảo hành chính hãng (36–60 tháng tùy linh kiện) và lưu thông tin theo số Serial tại trang Tra cứu bảo hành của JATech.',
   },
   {
     q: 'Tôi cần chuẩn bị gì trước khi kỹ thuật viên đến?',
-    a: 'Bạn nên sao lưu dữ liệu quan trọng, chuẩn bị khu vực thao tác và ghi lại tình trạng thiết bị. Không chia sẻ mật khẩu tài khoản cá nhân trong biểu mẫu.',
+    a: 'Bạn nên sao lưu dữ liệu quan trọng, chuẩn bị khu vực thao tác có ổ cắm điện cùng dây nguồn/phụ kiện đi kèm, và tuyệt đối không ghi mật khẩu tài khoản cá nhân vào biểu mẫu.',
   },
 ]
 
@@ -85,63 +89,61 @@ export function HomeServicePage() {
 
   return (
     <div className="min-h-screen bg-jt-sand-tint text-black">
-      <section className="relative isolate min-h-[680px] overflow-hidden bg-jt-navy text-jt-sand sm:min-h-[720px]">
-        <img
-          src="/images/services/home-service-hero.webp"
-          alt="Kỹ thuật viên người Việt sửa một bộ máy tính để bàn trong phòng làm việc"
-          className="absolute inset-0 h-full w-full object-cover object-[58%_center]"
-        />
-        <div className="relative mx-auto flex min-h-[680px] max-w-7xl flex-col px-5 pb-12 pt-7 sm:min-h-[720px] sm:px-8 sm:pb-16 lg:px-12 lg:pb-20">
-          <nav aria-label="Đường dẫn" className="text-sm text-jt-sand/75">
-            <Link to="/" className="hover:text-jt-sand">Trang chủ</Link>
+      <section className="border-b border-jt-slate/15 bg-jt-sand-tint text-jt-navy">
+        <div className="mx-auto max-w-7xl px-5 pb-12 pt-6 sm:px-8 sm:pb-16 lg:px-12 lg:pb-20">
+          <nav aria-label="Đường dẫn" className="text-sm text-jt-slate">
+            <Link to="/" className="transition-colors hover:text-jt-burgundy">Trang chủ</Link>
             <span className="mx-2" aria-hidden="true">/</span>
-            <span className="text-jt-sand">Dịch vụ tận nhà</span>
+            <span className="font-semibold text-jt-navy">Dịch vụ tận nhà</span>
           </nav>
 
-          <div className="mt-12 grid flex-1 items-center gap-10 lg:mt-12 lg:grid-cols-[1.1fr_0.9fr]">
-            <div className="max-w-3xl py-8">
-              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-jt-sand/80">
+          <div className="mt-8 grid items-center gap-9 lg:mt-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-12">
+            <div className="max-w-2xl py-2 sm:py-6">
+              <p className="flex items-center gap-2 text-xs font-bold uppercase tracking-[0.2em] text-jt-burgundy">
                 <span className="h-2 w-2 rounded-full bg-jt-terracotta" />
-                JATech · Hỗ trợ kỹ thuật
+                JATech · Hỗ trợ kỹ thuật tại nhà
               </p>
-              <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.06] tracking-[-0.045em] sm:text-5xl lg:text-6xl">
-                Công nghệ trục trặc?
-                <br />
-                Gọi hỗ trợ đến tận nơi.
+              <h1 className="mt-4 font-display text-4xl font-extrabold leading-[1.04] tracking-[-0.045em] sm:text-5xl lg:text-[3.4rem] xl:text-6xl">
+                Sửa PC tại nhà,
+                <br className="hidden sm:block" />
+                rõ việc trước khi làm.
               </h1>
-              <p className="mt-5 max-w-2xl text-base leading-7 text-jt-sand/85 sm:text-lg">
-                Chọn hạng mục, mô tả thiết bị và địa điểm. JATech sẽ xác nhận khả năng hỗ trợ, lịch và chi phí trước khi thực hiện.
+              <p className="mt-5 max-w-xl text-base leading-7 text-jt-slate sm:text-lg sm:leading-8">
+                Mô tả thiết bị và nhu cầu hỗ trợ. JATech sẽ trao đổi phạm vi, lịch hẹn và chi phí trước khi thực hiện.
               </p>
               <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                <a href="#gui-yeu-cau" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-jt-burgundy px-6 py-3 text-sm font-bold text-jt-sand transition-colors hover:bg-jt-terracotta">
+                <a href="#gui-yeu-cau" className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-jt-burgundy px-6 py-3 text-sm font-bold text-jt-sand transition-colors hover:bg-jt-terracotta focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jt-burgundy focus-visible:ring-offset-2">
                   Gửi yêu cầu dịch vụ
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </a>
-                <a href="#hang-muc" className="inline-flex min-h-12 items-center justify-center rounded-full border border-jt-sand/60 px-6 py-3 text-sm font-bold text-jt-sand transition-colors hover:bg-jt-sand/10">
+                <a href="#hang-muc" className="inline-flex min-h-12 items-center justify-center rounded-full border border-jt-navy/30 px-6 py-3 text-sm font-bold text-jt-navy transition-colors hover:border-jt-navy hover:bg-jt-burgundy hover:text-jt-sand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jt-navy focus-visible:ring-offset-2">
                   Xem hạng mục hỗ trợ
                 </a>
               </div>
+              <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 border-t border-jt-slate/20 pt-5 text-xs font-semibold text-jt-slate sm:text-sm">
+                <span>PC &amp; linh kiện</span>
+                <span>Laptop</span>
+                <span>Báo chi phí trước</span>
+              </div>
             </div>
 
-            <div className="relative mx-auto hidden w-full max-w-sm self-end pb-4 lg:mx-0 lg:block lg:justify-self-end">
-              <figure className="overflow-hidden rounded-3xl border border-jt-sand/35 bg-jt-navy p-2 shadow-2xl">
-                <img
-                  src="/images/services/home-service-detail.webp"
-                  alt="Bộ PC, laptop và dụng cụ sửa chữa trên nền trong suốt"
-                  className="aspect-[1.22/1] w-full rounded-[1.25rem] bg-jt-navy object-contain object-center"
-                />
-                <figcaption className="flex items-center gap-2 px-3 py-3 text-xs font-semibold text-jt-sand sm:text-sm">
-                  <ShieldCheck className="h-4 w-4 shrink-0 text-jt-sand" aria-hidden="true" />
-                  PC · Laptop · Hỗ trợ tại nhà
-                </figcaption>
-              </figure>
-            </div>
+            <figure className="relative mx-auto w-full max-w-[620px] overflow-hidden rounded-[1.75rem] border border-jt-slate/20 bg-white p-2 shadow-lg lg:justify-self-end">
+              <img
+                src="/images/services/home-service-collage.webp"
+                alt="Kỹ thuật viên người Việt sửa PC tại nhà, kèm hình cận cảnh linh kiện và dụng cụ"
+                className="aspect-[1.16/1] w-full rounded-[1.25rem] bg-[#132238] object-cover object-center sm:aspect-[1.3/1]"
+              />
+              <figcaption className="relative mt-3 flex items-center justify-between gap-4 px-1 text-xs font-semibold text-jt-slate sm:text-sm">
+                <span>Hỗ trợ PC tại nhà</span>
+                <span className="uppercase tracking-[0.14em] text-jt-burgundy">JATech service</span>
+              </figcaption>
+            </figure>
           </div>
         </div>
       </section>
 
       <main>
-        <section id="hang-muc" className="scroll-mt-28 mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
+        <section id="hang-muc" className="scroll-mt-28 mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-jt-slate/25 pb-5">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-jt-terracotta">Hạng mục tham khảo</p>
@@ -163,7 +165,7 @@ export function HomeServicePage() {
                     setSelectedService(isSelected ? '' : service.id)
                     setNotice('')
                   }}
-                  className={`group flex min-h-[250px] flex-col rounded-2xl border p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-lg focus-visible:outline-jt-navy sm:p-6 ${isSelected ? 'border-jt-burgundy bg-jt-burgundy text-jt-sand shadow-md' : 'border-jt-slate/20 bg-white hover:border-jt-navy/50'}`}
+                  className={`group flex min-h-[250px] flex-col rounded-2xl border p-5 text-left transition-all duration-200 hover:-translate-y-1 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jt-navy focus-visible:ring-offset-2 sm:p-6 ${isSelected ? 'border-jt-burgundy bg-jt-burgundy text-jt-sand shadow-md' : 'border-jt-slate/20 bg-white hover:border-jt-navy/50'}`}
                 >
                   <span className={`flex h-12 w-12 items-center justify-center rounded-xl ${isSelected ? 'bg-jt-sand/15 text-jt-sand' : 'bg-jt-navy-pastel text-jt-navy'}`}>
                     <Icon className="h-6 w-6" aria-hidden="true" />
@@ -181,77 +183,196 @@ export function HomeServicePage() {
           </div>
         </section>
 
-        <section id="quy-trinh" className="scroll-mt-28 bg-white">
+        {/* Chính sách ưu tiên & phạm vi hỗ trợ (Bảng tiêu chuẩn, không dùng thẻ) */}
+        <section id="chinh-sach-ho-tro" className="scroll-mt-28 bg-white">
           <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
-            <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
+            <div className="flex flex-wrap items-end justify-between gap-4 border-b-2 border-black pb-5">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-jt-terracotta">Từ yêu cầu đến hỗ trợ</p>
-                <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Rõ từng bước, rõ trước khi làm</h2>
-                <p className="mt-4 text-sm leading-6 text-jt-slate">Lịch hẹn chỉ được xác nhận sau khi hai bên thống nhất thiết bị, công việc, địa điểm và chi phí dự kiến.</p>
-                <a href="#gui-yeu-cau" className="mt-6 inline-flex min-h-11 items-center gap-2 rounded-full border border-jt-navy px-5 py-2.5 text-sm font-bold text-jt-navy transition-colors hover:bg-jt-navy hover:text-jt-sand">
-                  Bắt đầu yêu cầu
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </a>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-jt-burgundy">
+                  Cam kết dịch vụ JATech
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
+                  Chính sách ưu tiên &amp; phạm vi hỗ trợ tại nhà
+                </h2>
               </div>
-              <ol className="grid gap-3 sm:grid-cols-2">
-                {STEPS.map((step) => (
-                  <li key={step.number} className="rounded-2xl border border-jt-slate/20 bg-jt-sand-tint p-5 sm:p-6">
-                    <span className="font-display text-sm font-extrabold tracking-[0.16em] text-jt-terracotta">{step.number}</span>
-                    <h3 className="mt-3 font-display text-base font-bold">{step.title}</h3>
-                    <p className="mt-2 text-sm leading-6 text-jt-slate">{step.text}</p>
-                  </li>
-                ))}
-              </ol>
+              <Link
+                to="/ho-tro#bao-hanh"
+                className="inline-flex items-center gap-2 text-sm font-bold text-jt-navy hover:text-jt-burgundy"
+              >
+                Kiểm tra thời hạn bảo hành máy
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Link>
+            </div>
+
+            <div className="mt-7 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+              {[
+                {
+                  group: 'Trong 30 ngày đầu',
+                  highlight: 'Miễn phí công kiểm tra & di chuyển',
+                  detail: 'Áp dụng cho PC / Laptop mua tại JATech kể từ ngày bàn giao (dữ liệu mẫu).',
+                  to: '#gui-yeu-cau',
+                  isAnchor: true,
+                  cta: 'Đặt lịch hỗ trợ',
+                  accent: 'text-jt-burgundy',
+                },
+                {
+                  group: 'Ưu tiên tiếp nhận',
+                  highlight: 'Xử lý lịch hẹn trong 24 giờ',
+                  detail: 'Ưu tiên sắp xếp kỹ thuật viên sớm cho máy nhận trong 7 ngày hoặc khách hàng thân thiết.',
+                  to: '/ho-tro#bao-hanh',
+                  isAnchor: false,
+                  cta: 'Tra cứu mã phiếu',
+                  accent: 'text-jt-burgundy',
+                },
+                {
+                  group: 'Sau 30 ngày sử dụng',
+                  highlight: 'Báo phí minh bạch trước khi làm',
+                  detail: 'Chi phí xác nhận trước theo quãng đường và hạng mục vệ sinh, cài đặt hoặc nâng cấp.',
+                  to: '/build-pc',
+                  isAnchor: false,
+                  cta: 'Xem linh kiện nâng cấp',
+                  accent: 'text-jt-navy',
+                },
+                {
+                  group: 'Phạm vi phục vụ',
+                  highlight: 'Hỗ trợ tận nhà bán kính dưới 50 km',
+                  detail: 'Khu vực xa hơn 50 km tiếp nhận gửi máy về trung tâm JATech để kiểm tra.',
+                  to: '/ho-tro',
+                  isAnchor: false,
+                  cta: 'Xem điểm tiếp nhận',
+                  accent: 'text-black',
+                },
+              ].map((row) => (
+                <div
+                  key={row.group}
+                  className="flex min-h-[260px] flex-col rounded-2xl border border-jt-slate/20 bg-jt-sand-tint p-5 sm:p-6"
+                >
+                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-jt-slate">
+                    {row.group}
+                  </span>
+                  <h3 className={`mt-3 font-display text-lg font-extrabold leading-snug ${row.accent}`}>
+                    {row.highlight}
+                  </h3>
+                  <p className="mt-2 text-sm leading-6 text-jt-slate">{row.detail}</p>
+                  {row.isAnchor ? (
+                    <a
+                      href={row.to}
+                      className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-bold text-jt-navy hover:text-jt-burgundy"
+                    >
+                      {row.cta}
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </a>
+                  ) : (
+                    <Link
+                      to={row.to}
+                      className="mt-auto inline-flex items-center gap-1.5 pt-5 text-xs font-bold text-jt-navy hover:text-jt-burgundy"
+                    >
+                      {row.cta}
+                      <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Link>
+                  )}
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
-        <section className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
-          <div className="grid gap-4 lg:grid-cols-[1.15fr_0.85fr]">
-            <article className="rounded-[1.75rem] bg-jt-navy p-6 text-jt-sand sm:p-8">
-              <div className="flex items-center gap-3">
-                <MapPin className="h-5 w-5 text-jt-sand" aria-hidden="true" />
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-jt-sand/75">Khu vực & chi phí</p>
-              </div>
-              <h2 className="mt-4 font-display text-2xl font-extrabold tracking-tight">Xác nhận trước khi sắp lịch</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-6 text-jt-sand/85">Phạm vi phục vụ và chi phí dịch vụ tận nhà của JATech cần được xác nhận theo địa điểm, hạng mục và vật tư cần dùng. Bản demo hiện chưa có bảng giá hoặc bán kính phục vụ chính thức.</p>
-              <div className="mt-6 grid gap-3 sm:grid-cols-3">
-                {['Thiết bị cần hỗ trợ', 'Hạng mục thực hiện', 'Địa điểm & lịch hẹn'].map((item) => (
-                  <div key={item} className="rounded-xl border border-jt-sand/20 bg-jt-sand/5 px-4 py-3 text-xs font-semibold text-jt-sand">{item}</div>
-                ))}
-              </div>
-            </article>
-            <article className="flex flex-col justify-between rounded-[1.75rem] border border-jt-slate/20 bg-white p-6 sm:p-8">
+        {/* Minh bạch chi phí tham khảo (Bố cục phẳng kiểu bảng kê) */}
+        <section className="border-y border-jt-slate/20 bg-jt-slate-tint/35">
+          <div className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
+            <div className="grid gap-10 lg:grid-cols-[1fr_1.15fr] lg:items-start">
               <div>
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-jt-terracotta">Để buổi hỗ trợ thuận tiện hơn</p>
-                <h2 className="mt-3 font-display text-2xl font-extrabold tracking-tight">Chuẩn bị thiết bị trước</h2>
-                <ul className="mt-4 space-y-3 text-sm leading-6 text-jt-slate">
-                  <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-jt-navy" aria-hidden="true" />Sao lưu dữ liệu quan trọng trước khi sửa chữa hoặc cài đặt.</li>
-                  <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-jt-navy" aria-hidden="true" />Chuẩn bị khu vực thao tác, ổ cắm và thiết bị/phụ kiện liên quan.</li>
-                  <li className="flex gap-3"><Check className="mt-1 h-4 w-4 shrink-0 text-jt-navy" aria-hidden="true" />Không ghi mật khẩu tài khoản cá nhân vào phần mô tả yêu cầu.</li>
-                </ul>
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-jt-burgundy">
+                  Minh bạch chi phí tham khảo
+                </p>
+                <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
+                  Chi phí = Phí di chuyển + Phí kỹ thuật + Linh kiện (nếu có)
+                </h2>
+                <p className="mt-3 text-sm leading-6 text-jt-slate">
+                  JATech luôn báo giá trọn gói dựa trên khoảng cách từ trung tâm gần nhất và hạng
+                  mục bạn yêu cầu trước khi kỹ thuật viên khởi hành.
+                </p>
+                <div className="mt-6 flex flex-wrap gap-3">
+                  <a
+                    href="#gui-yeu-cau"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full bg-jt-burgundy px-6 py-2.5 text-sm font-bold text-white transition-colors hover:bg-jt-terracotta"
+                  >
+                    Gửi yêu cầu báo giá
+                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  </a>
+                  <Link
+                    to="/build-pc"
+                    className="inline-flex min-h-11 items-center gap-2 rounded-full border border-jt-navy px-6 py-2.5 text-sm font-bold text-jt-navy transition-colors hover:bg-jt-burgundy hover:text-white"
+                  >
+                    Chọn linh kiện nâng cấp
+                  </Link>
+                </div>
               </div>
-              <Link to="/bao-hanh" className="mt-6 inline-flex min-h-11 items-center gap-2 self-start text-sm font-bold text-jt-burgundy hover:text-jt-terracotta">
-                Xem thông tin bảo hành
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-            </article>
+
+              <div className="border-t-2 border-black bg-white">
+                <div className="divide-y divide-jt-slate/20">
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-jt-navy">
+                        1. Phí di chuyển (mẫu)
+                      </p>
+                      <p className="mt-0.5 text-xs text-jt-slate">
+                        Tối thiểu 40.000đ · Tối đa 500.000đ (bán kính dưới 50 km)
+                      </p>
+                    </div>
+                    <span className="font-display text-lg font-extrabold text-black tabular-nums">
+                      10.000đ / km
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap items-baseline justify-between gap-2 px-5 py-4">
+                    <div>
+                      <p className="text-xs font-bold uppercase tracking-wider text-jt-navy">
+                        2. Phí kỹ thuật &amp; vật tư
+                      </p>
+                      <p className="mt-0.5 text-xs text-jt-slate">
+                        Xác nhận rõ công vệ sinh, cài đặt hoặc giá linh kiện thay thế trước khi làm
+                      </p>
+                    </div>
+                    <span className="font-display text-base font-extrabold text-black">
+                      Theo hạng mục
+                    </span>
+                  </div>
+
+                  <div className="bg-jt-navy px-5 py-5 text-white">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-jt-sand">
+                        <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+                        Ví dụ tính thử (Dữ liệu mẫu)
+                      </span>
+                      <span className="font-display text-xl font-extrabold text-jt-sand tabular-nums">
+                        Tổng: 190.000đ
+                      </span>
+                    </div>
+                    <p className="mt-1.5 text-xs leading-5 text-white/85">
+                      9 km di chuyển (90.000đ) + Cài đặt hệ điều hành &amp; kiểm tra máy (100.000đ) +
+                      Phát sinh vật tư (0đ).
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
         </section>
 
-        <section id="gui-yeu-cau" className="scroll-mt-28 bg-jt-sand pb-12 pt-2 sm:pb-16">
+        <section id="gui-yeu-cau" className="scroll-mt-28 bg-jt-navy text-jt-sand">
           <div className="mx-auto grid max-w-7xl gap-8 px-5 py-10 sm:px-8 lg:grid-cols-[0.75fr_1.25fr] lg:gap-14 lg:px-12">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-jt-terracotta">Bắt đầu từ đây</p>
               <h2 className="mt-2 font-display text-2xl font-extrabold tracking-tight sm:text-3xl">Gửi yêu cầu dịch vụ</h2>
-              <p className="mt-4 text-sm leading-6 text-black/75">Chia sẻ nhu cầu để đội ngũ có đủ thông tin trao đổi về phạm vi và lịch hỗ trợ.</p>
-              <div className="mt-6 flex items-start gap-3 rounded-xl border border-jt-navy/15 bg-white/60 p-4 text-sm leading-6 text-jt-navy">
+              <p className="mt-4 text-sm leading-6 text-jt-sand/80">Chia sẻ nhu cầu để đội ngũ có đủ thông tin trao đổi về phạm vi và lịch hỗ trợ.</p>
+              <div className="mt-6 flex items-start gap-3 rounded-xl border border-jt-sand/20 bg-jt-sand/10 p-4 text-sm leading-6 text-jt-sand">
                 <CircleHelp className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
                 <p>Biểu mẫu đang là bản xem trước giao diện. Chưa gửi dữ liệu hoặc tạo lịch hẹn thật.</p>
               </div>
             </div>
 
-            <form onSubmit={submitRequest} className="rounded-[1.5rem] border border-jt-slate/20 bg-white p-5 shadow-sm sm:p-7">
+            <form onSubmit={submitRequest} className="rounded-[1.5rem] border border-jt-slate/20 bg-white p-5 text-black shadow-xl sm:p-7">
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="block text-sm font-bold" htmlFor="service-name">
                   Họ tên
@@ -301,7 +422,7 @@ export function HomeServicePage() {
           </div>
         </section>
 
-        <section aria-labelledby="service-faq" className="mx-auto max-w-7xl px-5 py-12 sm:px-8 sm:py-16 lg:px-12">
+        <section aria-labelledby="service-faq" className="mx-auto max-w-7xl px-5 py-14 sm:px-8 sm:py-20 lg:px-12">
           <div className="grid gap-8 lg:grid-cols-[0.7fr_1.3fr] lg:gap-14">
             <div>
               <p className="text-xs font-bold uppercase tracking-[0.18em] text-jt-terracotta">Thông tin rõ ràng</p>

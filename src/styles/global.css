@@ -1,49 +1,67 @@
 @import "tailwindcss";
 
 @theme {
-  --color-jt-burgundy: #a52e45;
-  --color-jt-navy: #2b5278;
-  --color-jt-slate: #61787b;
-  --color-jt-sand: #ead8b1;
-  --color-jt-terracotta: #bf5c45;
-  --color-jt-sand-tint: color-mix(in srgb, #EAD8B1 22%, #FFFFFF);
-  --color-jt-sand-soft: color-mix(in srgb, #EAD8B1 40%, #FFFFFF);
-  --color-jt-sand-pastel: color-mix(in srgb, #EAD8B1 38%, #FFFFFF);
-  --color-jt-slate-tint: color-mix(in srgb, #61787B 15%, #FFFFFF);
-  --color-jt-slate-pastel: color-mix(in srgb, #61787B 16%, #FFFFFF);
-  --color-jt-burgundy-pastel: color-mix(in srgb, #A52E45 14%, #FFFFFF);
-  --color-jt-navy-pastel: color-mix(in srgb, #2B5278 14%, #FFFFFF);
-  --color-jt-terracotta-pastel: color-mix(in srgb, #BF5C45 15%, #FFFFFF);
+  --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+  --color-jt-burgundy: #EE1056;
+  --color-jt-rose-muted: #E59A9F;
+  --color-jt-rose-pastel: #FFE4E6;
+  --color-jt-navy: #48817D;
+  --color-jt-slate: #48817D;
+  --color-jt-sand: #FFE4E6;
+  --color-jt-terracotta: #5BBAB5;
+  --color-jt-sand-tint: color-mix(in srgb, #FFE4E6 35%, #FFFFFF);
+  --color-jt-sand-soft: color-mix(in srgb, #E59A9F 18%, #FFFFFF);
+  --color-jt-sand-pastel: color-mix(in srgb, #FFE4E6 70%, #FFFFFF);
+  --color-jt-slate-tint: color-mix(in srgb, #48817D 15%, #FFFFFF);
+  --color-jt-slate-pastel: color-mix(in srgb, #48817D 16%, #FFFFFF);
+  --color-jt-burgundy-pastel: color-mix(in srgb, #EE1056 12%, #FFFFFF);
+  --color-jt-navy-pastel: color-mix(in srgb, #48817D 14%, #FFFFFF);
+  --color-jt-terracotta-pastel: color-mix(in srgb, #5BBAB5 15%, #FFFFFF);
 }
 
 @layer base {
   :root {
     --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
     --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
     --jt-burgundy: var(--color-jt-burgundy);
+    --jt-rose-muted: var(--color-jt-rose-muted);
+    --jt-rose-pastel: var(--color-jt-rose-pastel);
     --jt-navy: var(--color-jt-navy);
     --jt-slate: var(--color-jt-slate);
     --jt-sand: var(--color-jt-sand);
     --jt-terracotta: var(--color-jt-terracotta);
-    --jt-sand-tint: color-mix(in srgb, #EAD8B1 22%, #FFFFFF);
-    --jt-sand-soft: color-mix(in srgb, #EAD8B1 40%, #FFFFFF);
-    --jt-sand-pastel: color-mix(in srgb, #EAD8B1 38%, #FFFFFF);
-    --jt-slate-tint: color-mix(in srgb, #61787B 15%, #FFFFFF);
-    --jt-slate-pastel: color-mix(in srgb, #61787B 16%, #FFFFFF);
-    --jt-burgundy-pastel: color-mix(in srgb, #A52E45 14%, #FFFFFF);
-    --jt-navy-pastel: color-mix(in srgb, #2B5278 14%, #FFFFFF);
-    --jt-terracotta-pastel: color-mix(in srgb, #BF5C45 15%, #FFFFFF);
+    --jt-sand-tint: color-mix(in srgb, #FFE4E6 35%, #FFFFFF);
+    --jt-sand-soft: color-mix(in srgb, #E59A9F 18%, #FFFFFF);
+    --jt-sand-pastel: color-mix(in srgb, #FFE4E6 70%, #FFFFFF);
+    --jt-slate-tint: color-mix(in srgb, #48817D 15%, #FFFFFF);
+    --jt-slate-pastel: color-mix(in srgb, #48817D 16%, #FFFFFF);
+    --jt-burgundy-pastel: color-mix(in srgb, #EE1056 12%, #FFFFFF);
+    --jt-navy-pastel: color-mix(in srgb, #48817D 14%, #FFFFFF);
+    --jt-terracotta-pastel: color-mix(in srgb, #5BBAB5 15%, #FFFFFF);
   }
 
-  html {
+  html, body {
     font-family: var(--font-sans);
     color: #000000;
     background-color: #FFFFFF;
     scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
 
-  h1, h2, h3, h4, .font-display {
+  button, input, select, textarea {
+    font-family: inherit;
+  }
+
+  h1, h2, h3, h4, h5, h6, .font-display {
     font-family: var(--font-display);
+  }
+
+  code, pre, kbd, samp, .font-mono {
+    font-family: var(--font-mono);
   }
 
   ::selection {

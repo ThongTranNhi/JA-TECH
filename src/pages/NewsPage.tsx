@@ -199,7 +199,7 @@ const NEWS_SOURCES = [
     section: 'Máy tính • AI • Thủ thuật',
     description: 'Chuyên mục Công nghệ thông tin cập nhật liên tục từ 24h.com.vn.',
     url: 'https://www.24h.com.vn/cong-nghe-thong-tin-c55.html',
-    badgeClass: 'bg-jt-navy text-white',
+    badgeClass: 'bg-jt-burgundy text-white',
   },
 ]
 

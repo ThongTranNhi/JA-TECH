@@ -13,11 +13,6 @@ export interface CartItem {
   buildSummary?: string[]
 }
 
-interface ToastMessage {
-  id: number
-  text: string
-}
-
 interface CartContextValue {
   items: CartItem[]
   totalCount: number
@@ -26,8 +21,8 @@ interface CartContextValue {
   updateQuantity: (key: string, quantity: number) => void
   removeItem: (key: string) => void
   clearCart: () => void
-  toasts: ToastMessage[]
-  dismissToast: (id: number) => void
+  cartPreviewOpen: boolean
+  closeCartPreview: () => void
 }
 
 export const CartContext = createContext<CartContextValue | null>(null)
@@ -44,7 +39,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   })
 
-  const [toasts, setToasts] = useState<ToastMessage[]>([])
+  const [cartPreviewOpen, setCartPreviewOpen] = useState(false)
 
   useEffect(() => {
     try {
@@ -54,17 +49,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     }
   }, [items])
 
-  const pushToast = useCallback((text: string) => {
-    const id = Date.now() + Math.floor(Math.random() * 1000)
-    setToasts((prev) => [...prev, { id, text }])
-    window.setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id))
-    }, 3200)
-  }, [])
-
-  const dismissToast = useCallback((id: number) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id))
-  }, [])
+  const closeCartPreview = useCallback(() => setCartPreviewOpen(false), [])
 
   const addItem = useCallback(
     (item: Omit<CartItem, 'quantity'>, quantity = 1) => {
@@ -77,9 +62,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         }
         return [...prev, { ...item, quantity }]
       })
-      pushToast(`Đã thêm "${item.name}" vào giỏ hàng`)
+      setCartPreviewOpen(true)
     },
-    [pushToast]
+    []
   )
 
   const updateQuantity = useCallback((key: string, quantity: number) => {
@@ -113,8 +98,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         updateQuantity,
         removeItem,
         clearCart,
-        toasts,
-        dismissToast,
+        cartPreviewOpen,
+        closeCartPreview,
       }}
     >
       {children}

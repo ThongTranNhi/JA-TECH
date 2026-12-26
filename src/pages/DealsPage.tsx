@@ -24,9 +24,9 @@ const ITEMS_PER_PAGE = 9
 function getBadgeClasses(badge: PromotionItem['badge']): string {
   switch (badge) {
     case 'Giảm giá':
-      return 'bg-jt-burgundy text-white'
-    case 'Quà tặng':
       return 'bg-jt-navy text-white'
+    case 'Quà tặng':
+      return 'bg-jt-burgundy text-white'
     case 'Combo ưu đãi':
       return 'bg-jt-terracotta text-white'
     case 'HSSV':

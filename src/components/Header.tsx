@@ -290,12 +290,28 @@ export function Header() {
                   <div className="flex items-start gap-2.5">
                     <Info className="mt-0.5 h-4 w-4 shrink-0 text-black" aria-hidden="true" />
                     <div className="text-xs leading-relaxed text-jt-slate">
-                      <p className="font-semibold text-black">Tài khoản (Chế độ Demo)</p>
-                      <p className="mt-1">Tính năng đăng nhập và theo dõi đơn hàng chưa tích hợp backend trong bản demo này.</p>
+                      <p className="font-semibold text-black">Tài khoản JATech</p>
+                      <p className="mt-1">Đăng nhập để xem các tiện ích tài khoản.</p>
                     </div>
                   </div>
                   <div className="mt-3 flex items-center justify-between border-t border-jt-slate/10 pt-2.5 text-xs font-semibold">
-                    <Link to="/ho-tro" onClick={() => setAccountOpen(false)} className="text-black hover:text-jt-burgundy">Hỗ trợ &amp; Tư vấn</Link>
+                    <div className="flex items-center gap-1.5">
+                      <Link
+                        to="/dang-nhap?mode=login"
+                        onClick={() => setAccountOpen(false)}
+                        className="text-jt-burgundy hover:text-jt-navy hover:underline"
+                      >
+                        Đăng nhập
+                      </Link>
+                      <span className="text-jt-slate/40" aria-hidden="true">/</span>
+                      <Link
+                        to="/dang-nhap?mode=register"
+                        onClick={() => setAccountOpen(false)}
+                        className="text-jt-navy hover:text-jt-burgundy hover:underline"
+                      >
+                        Đăng ký
+                      </Link>
+                    </div>
                     <Link to="/build-pc" onClick={() => setAccountOpen(false)} className="text-black hover:text-jt-burgundy">Build PC</Link>
                   </div>
                 </div>

@@ -1,6 +1,6 @@
 /**
  * Featured Products — "Sản phẩm được quan tâm" (adapted from Torvex L42)
- * Slanted panels on JATech navy (#2B5278). One panel stands open on soft cream (#FBF7EE)
+ * Slanted panels on JATech navy (#48817D). One panel stands open on soft cream (#FFE4E6)
  * with product title, spec, price, and CTA; scrolling pins the screen and opens each
  * product panel in sequence while the product slides in with motion blur.
  */
@@ -9,8 +9,8 @@ import { Link } from 'react-router-dom'
 import { PRODUCTS, getCategoryName, type CategoryId } from '../data/products'
 import { formatVnd } from '../utils/format'
 
-const CREAM = '#FBF7EE'
-const SLICE_BG = '#35618B'
+const CREAM = '#FFE4E6'
+const SLICE_BG = '#48817D'
 
 const FEATURED_PRODUCT_IDS: Partial<Record<CategoryId, string>> = {
   'pc-gaming': 'pc-gaming-extra-2',
@@ -111,7 +111,7 @@ export default function CarCategoriesTorvex() {
                 key={c.id}
                 onMouseEnter={() => !mobile && setCur(i)}
                 onClick={() => setCur(i)}
-                className="group/panel relative cursor-pointer overflow-hidden transition-[flex-grow,background-color] duration-700 ease-[cubic-bezier(.7,0,.2,1)]"
+                className="group/panel relative cursor-pointer overflow-hidden transition-[flex-grow,background-color] duration-500 ease-out motion-reduce:transition-none"
                 style={{
                   flexGrow: isOpen ? (mobile ? 16 : 6) : 1,
                   flexBasis: 0,
@@ -200,7 +200,7 @@ export default function CarCategoriesTorvex() {
                     style={{ perspective: '1000px' }}
                   >
                     <div
-                      className="absolute -bottom-[8%] left-[12%] h-[16%] w-[76%] rounded-[50%] bg-black/30 blur-xl transition-all duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)]"
+                      className="absolute -bottom-[8%] left-[12%] h-[16%] w-[76%] rounded-[50%] bg-black/25 blur-md transition-[transform,opacity] duration-500 ease-out motion-reduce:transition-none"
                       style={{
                         transform: isOpen
                           ? 'translateX(0) scaleX(1)'
@@ -211,7 +211,7 @@ export default function CarCategoriesTorvex() {
                     <img
                       src={c.visual}
                       alt={c.title}
-                      className="relative max-h-[420px] w-full object-contain transition-all duration-[900ms] ease-[cubic-bezier(.16,1,.3,1)] group-hover/panel:[transform:perspective(900px)_rotateY(-6deg)_rotateX(3deg)_scale(1.04)]"
+                      className="relative max-h-[420px] w-full object-contain transition-[transform,opacity,filter] duration-500 ease-out group-hover/panel:[transform:perspective(900px)_rotateY(-6deg)_rotateX(3deg)_scale(1.02)] motion-reduce:transition-none"
                       style={{
                         transform: isOpen
                           ? 'perspective(900px) rotateY(-14deg) rotateX(6deg) translateZ(16px)'

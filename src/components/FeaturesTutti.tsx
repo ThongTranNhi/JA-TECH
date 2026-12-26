@@ -17,7 +17,7 @@ const C = {
   surface: '#FFFFFF',
   burgundySoft: '#F2DCE0',
   navySoft: '#DCE4EE',
-  sandSoft: '#EAD8B1',
+  sandSoft: '#FFE4E6',
   slateSoft: '#E3E8E9',
 };
 
@@ -28,8 +28,8 @@ const DEEP: Record<string, string> = {
   [C.slateSoft]: '#D1D9DB',
 };
 
-const DISPLAY = "'Plus Jakarta Sans', 'Inter', system-ui, sans-serif";
-const BODY = "'Inter', system-ui, sans-serif";
+const DISPLAY = 'var(--font-display)';
+const BODY = 'var(--font-sans)';
 
 interface NeedCategory {
   need: NeedId;

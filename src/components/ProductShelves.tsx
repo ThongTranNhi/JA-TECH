@@ -272,7 +272,7 @@ function ProductShelfRow({ shelf }: { shelf: ShelfConfig }) {
                     type="button"
                     onClick={(e) => handleQuickAdd(e, p)}
                     aria-label={`Thêm ${p.name} vào giỏ`}
-                    className="inline-flex items-center gap-1 rounded-md bg-jt-navy px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-jt-burgundy"
+                    className="inline-flex items-center gap-1 rounded-md bg-jt-burgundy px-2.5 py-1 text-[11px] font-semibold text-white transition-colors hover:bg-jt-burgundy"
                   >
                     <ShoppingCart className="h-3 w-3" aria-hidden="true" />
                     Thêm

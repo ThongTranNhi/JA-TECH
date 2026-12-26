@@ -46,7 +46,7 @@ export default function WorkHalvor() {
 
 function DesktopWork() {
   return (
-    <Artboard height={880} className="bg-[#FBF7EE]" id="build-pc-showcase">
+    <Artboard height={880} className="bg-[#FFE4E6]" id="build-pc-showcase">
       <Reveal style={at(80, 68, 500)}>
         <Eyebrow label="JATech PC Builder" className="text-[16px]" />
       </Reveal>
@@ -84,7 +84,7 @@ function DesktopWork() {
 
 function MobileWork() {
   return (
-    <section id="build-pc-showcase" className="bg-[#FBF7EE] px-5 py-16 md:px-10 md:py-20">
+    <section id="build-pc-showcase" className="bg-[#FFE4E6] px-5 py-16 md:px-10 md:py-20">
       <Reveal>
         <Eyebrow label="JATech PC Builder" className="text-[14px] md:text-[16px]" />
       </Reveal>
@@ -149,7 +149,7 @@ function ProjectCard({
           className="h-full w-full object-contain mix-blend-multiply transition-transform duration-[1200ms] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.06]"
           style={{ transform: v ? undefined : 'scale(1.25)' }}
         />
-        <span className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border-[1.5px] border-jt-navy bg-[#FBF7EE] px-4 py-2 text-[13px] font-semibold text-black">
+        <span className="absolute bottom-4 left-4 flex items-center gap-2 rounded-full border-[1.5px] border-jt-navy bg-[#FFE4E6] px-4 py-2 text-[13px] font-semibold text-black">
           <span className="h-[8px] w-[8px] rounded-full bg-jt-burgundy" />
           {p.result}
         </span>
@@ -168,7 +168,7 @@ function ProjectCard({
           </p>
           <p className="mt-1 text-[14px] text-jt-slate">{p.kind}</p>
         </div>
-        <span className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-jt-navy bg-[#FBF7EE] text-jt-navy transition-colors duration-300 group-hover:bg-jt-burgundy group-hover:text-jt-sand">
+        <span className="flex h-[44px] w-[44px] shrink-0 items-center justify-center rounded-full border-[1.5px] border-jt-navy bg-[#FFE4E6] text-jt-navy transition-colors duration-300 group-hover:bg-jt-burgundy group-hover:text-jt-sand">
           <Arrow className="h-[16px] w-[16px] transition-transform duration-500 group-hover:-rotate-45" />
         </span>
       </div>
@@ -322,7 +322,7 @@ function PillButton({
       className={`group/btn relative inline-flex items-center justify-center overflow-hidden rounded-full border-[1.5px] font-semibold transition-[transform,box-shadow] duration-300 hover:-translate-y-[3px] hover:shadow-[0_10px_24px_rgba(43,82,120,0.18)] active:scale-[0.97] ${
         isBurgundy
           ? 'border-jt-burgundy bg-jt-burgundy text-jt-sand'
-          : 'border-jt-navy bg-[#FBF7EE] text-jt-navy'
+          : 'border-jt-navy bg-[#FFE4E6] text-jt-navy'
       } ${lg ? 'h-[56px] px-[28px] text-[17px]' : 'h-[46px] px-[22px] text-[15px]'} ${full ? 'w-full' : ''}`}
     >
       <span

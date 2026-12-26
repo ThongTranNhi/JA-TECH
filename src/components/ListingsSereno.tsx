@@ -1,7 +1,7 @@
 /**
  * Editorial PC Builder Section — "Build một cỗ máy đúng chất của bạn."
  * Tech-magazine + component blueprint workbench aesthetic using strictly JATech's
- * 5-color palette (#a52e45, #2b5278, #61787b, #ead8b1, #bf5c45).
+ * 5-color palette (#EE1056, #48817D, #48817D, #FFE4E6, #5BBAB5).
  */
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -243,12 +243,12 @@ export default function ListingsSereno() {
                 viewBox="0 0 600 400"
                 className="pointer-events-none absolute inset-0 hidden h-full w-full sm:block"
               >
-                <line x1="140" y1="95" x2="255" y2="155" stroke="#61787b" strokeWidth="1" strokeDasharray="4 4" />
-                <circle cx="255" cy="155" r="3" fill="#a52e45" />
-                <line x1="455" y1="95" x2="345" y2="165" stroke="#61787b" strokeWidth="1" strokeDasharray="4 4" />
-                <circle cx="345" cy="165" r="3" fill="#a52e45" />
-                <line x1="150" y1="315" x2="265" y2="255" stroke="#61787b" strokeWidth="1" strokeDasharray="4 4" />
-                <circle cx="265" cy="255" r="3" fill="#2b5278" />
+                <line x1="140" y1="95" x2="255" y2="155" stroke="#48817D" strokeWidth="1" strokeDasharray="4 4" />
+                <circle cx="255" cy="155" r="3" fill="#EE1056" />
+                <line x1="455" y1="95" x2="345" y2="165" stroke="#48817D" strokeWidth="1" strokeDasharray="4 4" />
+                <circle cx="345" cy="165" r="3" fill="#EE1056" />
+                <line x1="150" y1="315" x2="265" y2="255" stroke="#48817D" strokeWidth="1" strokeDasharray="4 4" />
+                <circle cx="265" cy="255" r="3" fill="#48817D" />
               </svg>
 
               {/* Center PC Tower */}

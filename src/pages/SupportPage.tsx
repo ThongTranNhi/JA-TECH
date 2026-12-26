@@ -279,7 +279,7 @@ export function SupportPage() {
             >
               Số Serial / IMEI
               {mode === 'serial' && (
-                <span className="absolute inset-x-0 bottom-0 h-[3px] bg-jt-navy" />
+                <span className="absolute inset-x-0 bottom-0 h-[3px] bg-jt-burgundy" />
               )}
             </button>
           </div>

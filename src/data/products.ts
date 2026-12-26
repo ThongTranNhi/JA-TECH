@@ -1,5 +1,6 @@
 import { EXPANDED_PRODUCTS } from './catalogExpansion'
 import { BRAND_PRODUCTS } from './brandProducts'
+import { LAPTOP_CATALOG_PRODUCTS } from './laptopCatalogProducts'
 
 export type CategoryId =
   | 'pc-gaming'
@@ -745,7 +746,7 @@ export const BASE_PRODUCTS: Product[] = [
   },
 ]
 
-export const PRODUCTS: Product[] = [...BASE_PRODUCTS, ...EXPANDED_PRODUCTS, ...BRAND_PRODUCTS]
+export const PRODUCTS: Product[] = [...BASE_PRODUCTS, ...EXPANDED_PRODUCTS, ...BRAND_PRODUCTS, ...LAPTOP_CATALOG_PRODUCTS]
 
 export function getProductById(id: string): Product | undefined {
   return PRODUCTS.find((p) => p.id === id || p.slug === id)

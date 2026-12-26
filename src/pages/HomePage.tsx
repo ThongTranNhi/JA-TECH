@@ -57,12 +57,14 @@ export function HomePage() {
     const step = Math.max(280, Math.round(el.clientWidth * 0.75))
     el.scrollBy({ left: direction === 'left' ? -step : step, behavior: 'smooth' })
   }
+
   // Smooth GPU-composited clip-path + transform with rAF lerp so mouse-wheel steps glide smoothly
   useEffect(() => {
     const frameEl = heroFrameRef.current
     const bgEl = heroBgRef.current
     if (!frameEl || !bgEl) return
 
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
     let maxLeftInsetPx = 48
     let maxRightInsetPx = 48
     let isMobile = window.innerWidth < 768
@@ -99,7 +101,7 @@ export function HomePage() {
 
     const renderFrame = () => {
       const diff = targetY - currentY
-      if (Math.abs(diff) < 0.3) {
+      if (reducedMotion || Math.abs(diff) < 0.3) {
         currentY = targetY
         rafId = 0
       } else {
@@ -110,9 +112,11 @@ export function HomePage() {
       const progress = Math.min(1, Math.max(0, currentY / 450))
       const leftInset = progress * maxLeftInsetPx
       const rightInset = progress * maxRightInsetPx
-      const parallaxY = isMobile ? '0.00' : Math.min(26, Math.max(0, currentY * 0.06)).toFixed(2)
-      const scale = isMobile ? '1' : '1.03'
-
+      const parallaxY =
+        isMobile || reducedMotion
+          ? '0.00'
+          : Math.min(26, Math.max(0, currentY * 0.06)).toFixed(2)
+      const scale = isMobile || reducedMotion ? '1' : '1.03'
       const radius = isMobile ? 0 : progress * 20
 
       frameEl.style.clipPath = `inset(0px ${rightInset.toFixed(2)}px 0px ${leftInset.toFixed(2)}px round ${radius.toFixed(1)}px)`
@@ -149,6 +153,7 @@ export function HomePage() {
     }
     window.addEventListener('scroll', onScroll, { passive: true })
     window.addEventListener('resize', onResize, { passive: true })
+
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId)
       resizeObserver?.disconnect()
@@ -156,7 +161,6 @@ export function HomePage() {
       window.removeEventListener('resize', onResize)
     }
   }, [])
-
   function scrollToTop() {
     window.scrollTo({
       top: 0,
@@ -179,11 +183,13 @@ export function HomePage() {
           <img
             src="/images/hero-jatech-centered.png"
             alt="Góc setup PC, màn hình và laptop tại JATech"
+            fetchPriority="high"
+            decoding="async"
             className="h-full w-full object-cover contrast-110 saturate-110 object-[64%_center] sm:object-center"
           />
         </div>
 
-        {/* Lớp phủ tối bằng màu trong bảng palette JATech (#2b5278, #61787b) để tăng tương phản vùng chữ */}
+        {/* Lớp phủ tối bằng màu trong bảng palette JATech (#48817D, #48817D) để tăng tương phản vùng chữ */}
         <div
           aria-hidden="true"
           className="hidden"
@@ -267,6 +273,7 @@ export function HomePage() {
                     src={entry.img}
                     alt={entry.label}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-contain mix-blend-multiply brightness-105 contrast-105 saturate-110"
                   />
                 </span>
@@ -346,6 +353,7 @@ export function HomePage() {
                               src={thumb}
                               alt={deal.name}
                               loading="lazy"
+                              decoding="async"
                               className="h-full w-full object-contain transition-transform duration-[180ms] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                             />
                           </div>
@@ -405,7 +413,7 @@ export function HomePage() {
           type="button"
           onClick={scrollToTop}
           aria-label="Lên đầu trang"
-          className="fixed bottom-6 right-6 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-jt-navy/90 text-white shadow-md backdrop-blur-xs transition-colors hover:bg-jt-burgundy"
+          className="fixed bottom-6 right-6 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-jt-burgundy/90 text-white shadow-md backdrop-blur-xs transition-colors hover:bg-jt-burgundy"
         >
           <ArrowUp className="h-5 w-5" />
         </button>
