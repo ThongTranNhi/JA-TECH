@@ -1,0 +1,90 @@
+@import "tailwindcss";
+
+@theme {
+  --color-jt-burgundy: #a52e45;
+  --color-jt-navy: #2b5278;
+  --color-jt-slate: #61787b;
+  --color-jt-sand: #ead8b1;
+  --color-jt-terracotta: #bf5c45;
+  --color-jt-sand-tint: color-mix(in srgb, #EAD8B1 22%, #FFFFFF);
+  --color-jt-sand-soft: color-mix(in srgb, #EAD8B1 40%, #FFFFFF);
+  --color-jt-sand-pastel: color-mix(in srgb, #EAD8B1 38%, #FFFFFF);
+  --color-jt-slate-tint: color-mix(in srgb, #61787B 15%, #FFFFFF);
+  --color-jt-slate-pastel: color-mix(in srgb, #61787B 16%, #FFFFFF);
+  --color-jt-burgundy-pastel: color-mix(in srgb, #A52E45 14%, #FFFFFF);
+  --color-jt-navy-pastel: color-mix(in srgb, #2B5278 14%, #FFFFFF);
+  --color-jt-terracotta-pastel: color-mix(in srgb, #BF5C45 15%, #FFFFFF);
+}
+
+@layer base {
+  :root {
+    --font-display: "Plus Jakarta Sans", "Inter", system-ui, -apple-system, sans-serif;
+    --font-sans: "Inter", system-ui, -apple-system, sans-serif;
+    --jt-burgundy: var(--color-jt-burgundy);
+    --jt-navy: var(--color-jt-navy);
+    --jt-slate: var(--color-jt-slate);
+    --jt-sand: var(--color-jt-sand);
+    --jt-terracotta: var(--color-jt-terracotta);
+    --jt-sand-tint: color-mix(in srgb, #EAD8B1 22%, #FFFFFF);
+    --jt-sand-soft: color-mix(in srgb, #EAD8B1 40%, #FFFFFF);
+    --jt-sand-pastel: color-mix(in srgb, #EAD8B1 38%, #FFFFFF);
+    --jt-slate-tint: color-mix(in srgb, #61787B 15%, #FFFFFF);
+    --jt-slate-pastel: color-mix(in srgb, #61787B 16%, #FFFFFF);
+    --jt-burgundy-pastel: color-mix(in srgb, #A52E45 14%, #FFFFFF);
+    --jt-navy-pastel: color-mix(in srgb, #2B5278 14%, #FFFFFF);
+    --jt-terracotta-pastel: color-mix(in srgb, #BF5C45 15%, #FFFFFF);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    color: #000000;
+    background-color: #FFFFFF;
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background-color: var(--jt-sand);
+    color: #000000;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--jt-burgundy);
+    outline-offset: 2px;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Subtle custom scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: color-mix(in srgb, var(--jt-slate) 14%, #FFFFFF);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--jt-slate);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--jt-navy);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
