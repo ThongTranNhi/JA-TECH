@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { Cpu } from 'lucide-react'
 
+/** Renders the storefront footer with navigation, contact details and copyright. */
 export function Footer() {
   return (
     <footer className="mt-16 border-t border-jt-slate/30 bg-jt-burgundy text-white/85">
@@ -103,6 +104,12 @@ export function Footer() {
                   Tư vấn cấu hình &amp; Hỗ trợ
                 </Link>
               </li>
+              <li>
+                Website:{' '}
+                <a href="https://jathong.com" className="font-semibold text-white hover:underline">
+                  jathong.com
+                </a>
+              </li>
               <li className="text-white/75">
                 Email (Placeholder): support@jatech-demo.example
               </li>
@@ -117,7 +124,7 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col items-start justify-between gap-3 border-t border-jt-slate/40 pt-6 text-xs text-white/85 sm:flex-row sm:items-center">
-          <p>© 2026 JATech Demo Storefront. Giao diện mẫu phục vụ kiểm thử trải nghiệm.</p>
+          <p>© 2026 Công Ty TNHH JA. Giao diện mẫu phục vụ kiểm thử trải nghiệm.</p>
           <p>Chưa tích hợp thanh toán, tài khoản hoặc tồn kho thực tế.</p>
         </div>
       </div>

@@ -141,3 +141,15 @@ E2E: `npm run test:e2e` (frontend: Playwright, backend: Jest e2e). CI chạy cá
 | [DATABASE_CONVENTION](docs/database/DATABASE_CONVENTION.md) | Quy chuẩn Database |
 | [ROADMAP](docs/management/ROADMAP.md) | Lộ trình |
 | [CHANGELOG](docs/management/CHANGELOG.md) | Lịch sử thay đổi |
+
+## 13. Thành viên thực hiện
+
+| Vai trò | Thành viên |
+|---|---|
+| PM | Trần Hoàng Thông |
+| Backend | Phát Cao |
+| Front-end | Hiếu Đỗ |
+
+Website: [jathong.com](https://jathong.com)
+
+© 2026 Công Ty TNHH JA.
