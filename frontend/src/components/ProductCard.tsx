@@ -5,6 +5,7 @@ import type { Product } from '../data/products'
 import { getCategoryName } from '../data/products'
 import { calcDiscountPercent, formatVnd } from '../utils/format'
 import { useCart } from '../hooks/useCart'
+import { ProductCutoutImage } from './ProductCutoutImage'
 
 interface ProductCardProps {
   product: Product
@@ -14,7 +15,6 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart()
   const [imgError, setImgError] = useState(false)
   const discount = calcDiscountPercent(product.price, product.originalPrice)
-  const productUrl = `/san-pham/${product.slug}`
 
   function handleAdd() {
     const defaultVariant = product.variants?.[0]
@@ -25,7 +25,7 @@ export function ProductCard({ product }: ProductCardProps) {
       variantLabel: defaultVariant?.label,
       price: product.price + (defaultVariant?.priceDelta ?? 0),
       image: product.image,
-      href: productUrl,
+      href: `/san-pham/${product.id}`,
     })
   }
 
@@ -38,8 +38,8 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-jt-slate/25 bg-white transition-colors duration-150 hover:border-jt-terracotta hover:shadow-md motion-reduce:transition-none">
       <Link
-        to={productUrl}
-        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-jt-slate/15 bg-jt-sand-soft p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
+        to={`/san-pham/${product.id}`}
+        className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-jt-slate/15 bg-white p-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
       >
         {(hasDeal || hasBestseller || hasNew) && (
           <div className="pointer-events-none absolute left-2.5 top-2.5 z-10 flex flex-wrap gap-1">
@@ -61,25 +61,24 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
 
-        {imgError || !product.image ? (
+        {imgError ? (
           <div className="flex h-full w-full items-center justify-center rounded-lg bg-jt-slate/10 text-xs font-medium text-jt-slate/70">
             {product.brand}
           </div>
         ) : (
-          <img
+          <ProductCutoutImage
             src={product.image}
             alt={product.name}
-            loading="lazy"
             onError={() => setImgError(true)}
             className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
         )}
       </Link>
 
-      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
+      <div className="flex flex-1 flex-col p-3">
         <div className="flex items-center justify-between gap-2 text-xs text-jt-slate">
           <span className="truncate font-medium">
-            {product.brand} • {product.categoryName ?? getCategoryName(product.category)}
+            {product.brand} • {getCategoryName(product.category)}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 text-black tabular-nums">
             <Star className="h-3.5 w-3.5 fill-jt-terracotta text-jt-terracotta" aria-hidden="true" />
@@ -89,7 +88,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <h3 className="mt-1.5 line-clamp-2 font-display text-sm font-bold leading-snug text-black sm:text-[15px]">
           <Link
-            to={productUrl}
+            to={`/san-pham/${product.id}`}
             className="transition-colors hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
           >
             {product.name}
@@ -129,17 +128,17 @@ export function ProductCard({ product }: ProductCardProps) {
             {product.stockStatus}
           </p>
 
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-3 flex items-center gap-1.5">
             <Link
-              to={productUrl}
-              className="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-lg border border-jt-slate/35 px-3 text-xs font-semibold text-black transition-colors hover:border-jt-burgundy hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
+              to={`/san-pham/${product.id}`}
+              className="inline-flex min-h-[36px] flex-1 items-center justify-center rounded-lg border border-jt-slate/35 px-2 text-[11px] font-semibold whitespace-nowrap text-black transition-colors hover:border-jt-burgundy hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
             >
               Chi tiết
             </Link>
             <button
               type="button"
               onClick={handleAdd}
-              className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-jt-navy px-3.5 text-xs font-semibold text-white transition-colors hover:bg-jt-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
+              className="inline-flex min-h-[36px] items-center justify-center rounded-lg bg-jt-navy px-2.5 text-[11px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-jt-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
             >
               Thêm vào giỏ
             </button>

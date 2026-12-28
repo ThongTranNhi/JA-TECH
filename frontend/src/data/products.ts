@@ -1,6 +1,20 @@
 import { EXPANDED_PRODUCTS } from './catalogExpansion'
+import { BRAND_PRODUCTS } from './brandProducts'
+import { LAPTOP_CATALOG_PRODUCTS } from './laptopCatalogProducts'
 
-export type CategoryId = string
+export type CategoryId =
+  | 'pc-gaming'
+  | 'cpu'
+  | 'gpu'
+  | 'mainboard'
+  | 'ram'
+  | 'storage'
+  | 'psu-case-cooling'
+  | 'laptop'
+  | 'monitor'
+  | 'peripherals'
+  | 'smartwatch'
+  | 'smartglasses'
 
 export type NeedId =
   | 'gaming'
@@ -734,7 +748,11 @@ export const BASE_PRODUCTS: Product[] = [
   },
 ]
 
-export const PRODUCTS: Product[] = [...BASE_PRODUCTS, ...EXPANDED_PRODUCTS]
+export const PRODUCTS: Product[] = [...BASE_PRODUCTS, ...EXPANDED_PRODUCTS, ...BRAND_PRODUCTS, ...LAPTOP_CATALOG_PRODUCTS]
+
+export function getProductById(id: string): Product | undefined {
+  return PRODUCTS.find((p) => p.id === id || p.slug === id)
+}
 
 export function getCategoryName(category: CategoryId): string {
   return CATEGORIES.find((c) => c.id === category)?.shortName ?? category

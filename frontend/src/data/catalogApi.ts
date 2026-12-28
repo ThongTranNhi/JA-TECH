@@ -1,4 +1,4 @@
-import { CATEGORIES, PRODUCTS, type CategoryMeta, type Product } from './products'
+import { CATEGORIES, PRODUCTS, type CategoryId, type CategoryMeta, type Product } from './products'
 
 interface ApiCategory {
   id: string
@@ -83,9 +83,9 @@ export async function loadCatalog(signal: AbortSignal): Promise<CatalogSnapshot>
   ])
 
   const categoriesById = new Map(apiCategories.map((category) => {
-    const layout = categoryLayout.get(category.slug)
+    const layout = categoryLayout.get(category.slug as CategoryId)
     const entry: CategoryMeta = {
-      id: category.slug,
+      id: category.slug as CategoryId,
       name: category.name,
       shortName: category.name,
       group: layout?.group ?? 'pc-parts',
