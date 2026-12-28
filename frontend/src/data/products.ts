@@ -1,18 +1,6 @@
 import { EXPANDED_PRODUCTS } from './catalogExpansion'
 
-export type CategoryId =
-  | 'pc-gaming'
-  | 'cpu'
-  | 'gpu'
-  | 'mainboard'
-  | 'ram'
-  | 'storage'
-  | 'psu-case-cooling'
-  | 'laptop'
-  | 'monitor'
-  | 'peripherals'
-  | 'smartwatch'
-  | 'smartglasses'
+export type CategoryId = string
 
 export type NeedId =
   | 'gaming'
@@ -34,6 +22,7 @@ export interface Product {
   name: string
   brand: string
   category: CategoryId
+  categoryName?: string
   categoryGroup: 'pc-parts' | 'laptop-accessories' | 'smart-devices'
   needs: NeedId[]
   shortSpec: string
@@ -42,12 +31,13 @@ export interface Product {
   originalPrice?: number
   rating: number
   reviewCount: number
-  stockStatus: 'Còn hàng (mẫu)' | 'Số lượng giới hạn (mẫu)'
+  stockStatus: 'Còn hàng (mẫu)' | 'Số lượng giới hạn (mẫu)' | 'Còn hàng' | 'Hết hàng'
   tags: ('bestseller' | 'new' | 'deal')[]
   dealCampaign?: string
   dealExpiry?: string
   variants?: ProductVariant[]
   image: string
+  imageLarge?: string
   description: string
   warrantyPlaceholder: string
 }
@@ -745,10 +735,6 @@ export const BASE_PRODUCTS: Product[] = [
 ]
 
 export const PRODUCTS: Product[] = [...BASE_PRODUCTS, ...EXPANDED_PRODUCTS]
-
-export function getProductById(id: string): Product | undefined {
-  return PRODUCTS.find((p) => p.id === id || p.slug === id)
-}
 
 export function getCategoryName(category: CategoryId): string {
   return CATEGORIES.find((c) => c.id === category)?.shortName ?? category

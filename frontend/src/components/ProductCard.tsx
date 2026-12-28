@@ -14,6 +14,7 @@ export function ProductCard({ product }: ProductCardProps) {
   const { addItem } = useCart()
   const [imgError, setImgError] = useState(false)
   const discount = calcDiscountPercent(product.price, product.originalPrice)
+  const productUrl = `/san-pham/${product.slug}`
 
   function handleAdd() {
     const defaultVariant = product.variants?.[0]
@@ -24,7 +25,7 @@ export function ProductCard({ product }: ProductCardProps) {
       variantLabel: defaultVariant?.label,
       price: product.price + (defaultVariant?.priceDelta ?? 0),
       image: product.image,
-      href: `/san-pham/${product.id}`,
+      href: productUrl,
     })
   }
 
@@ -37,7 +38,7 @@ export function ProductCard({ product }: ProductCardProps) {
   return (
     <article className="group flex h-full flex-col overflow-hidden rounded-xl border border-jt-slate/25 bg-white transition-colors duration-150 hover:border-jt-terracotta hover:shadow-md motion-reduce:transition-none">
       <Link
-        to={`/san-pham/${product.id}`}
+        to={productUrl}
         className="relative flex aspect-[4/3] items-center justify-center overflow-hidden border-b border-jt-slate/15 bg-jt-sand-soft p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
       >
         {(hasDeal || hasBestseller || hasNew) && (
@@ -60,7 +61,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
 
-        {imgError ? (
+        {imgError || !product.image ? (
           <div className="flex h-full w-full items-center justify-center rounded-lg bg-jt-slate/10 text-xs font-medium text-jt-slate/70">
             {product.brand}
           </div>
@@ -78,7 +79,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="flex flex-1 flex-col p-3.5 sm:p-4">
         <div className="flex items-center justify-between gap-2 text-xs text-jt-slate">
           <span className="truncate font-medium">
-            {product.brand} • {getCategoryName(product.category)}
+            {product.brand} • {product.categoryName ?? getCategoryName(product.category)}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 text-black tabular-nums">
             <Star className="h-3.5 w-3.5 fill-jt-terracotta text-jt-terracotta" aria-hidden="true" />
@@ -88,7 +89,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <h3 className="mt-1.5 line-clamp-2 font-display text-sm font-bold leading-snug text-black sm:text-[15px]">
           <Link
-            to={`/san-pham/${product.id}`}
+            to={productUrl}
             className="transition-colors hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
           >
             {product.name}
@@ -130,7 +131,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
           <div className="mt-3 flex items-center gap-2">
             <Link
-              to={`/san-pham/${product.id}`}
+              to={productUrl}
               className="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-lg border border-jt-slate/35 px-3 text-xs font-semibold text-black transition-colors hover:border-jt-burgundy hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
             >
               Chi tiết

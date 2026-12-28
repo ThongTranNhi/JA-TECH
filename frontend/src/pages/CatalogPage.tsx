@@ -9,13 +9,12 @@ import {
   X,
 } from 'lucide-react'
 import {
-  CATEGORIES,
   NEEDS,
-  PRODUCTS,
-  type CategoryId,
   type NeedId,
+  type Product,
 } from '../data/products'
 import { ProductCard } from '../components/ProductCard'
+import { useCatalog } from '../hooks/useCatalog'
 
 interface CatalogPageProps {
   mode: 'pc-parts' | 'laptop-accessories' | 'search'
@@ -40,10 +39,31 @@ function matchesPriceRange(price: number, range: PriceRange): boolean {
   return true
 }
 
+/** Renders catalog cards in batches while filters operate on every loaded product. */
+function CatalogGrid({ products }: { products: Product[] }) {
+  const [visibleCount, setVisibleCount] = useState(24)
+
+  return (
+    <>
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
+        {products.slice(0, visibleCount).map((product) => <ProductCard key={product.id} product={product} />)}
+      </div>
+      {visibleCount < products.length && (
+        <div className="mt-6 text-center">
+          <button type="button" onClick={() => setVisibleCount((count) => count + 24)} className="rounded-lg bg-jt-navy px-5 py-2.5 text-sm font-semibold text-white">
+            Xem thêm sản phẩm
+          </button>
+        </div>
+      )}
+    </>
+  )
+}
+
 export function CatalogPage({ mode }: CatalogPageProps) {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { snapshot: { products, categories } } = useCatalog()
 
-  const initialCat = (searchParams.get('category') as CategoryId | null) ?? 'all'
+  const initialCat = searchParams.get('category') ?? 'all'
   const initialNeed = (searchParams.get('need') as NeedId | null) ?? 'all'
   const initialGroup = searchParams.get('group')
   const initialQuery = searchParams.get('q') ?? ''
@@ -65,7 +85,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
   })
 
   useEffect(() => {
-    setSelectedCategory((searchParams.get('category') as CategoryId | null) ?? 'all')
+    setSelectedCategory(searchParams.get('category') ?? 'all')
     setSelectedNeed((searchParams.get('need') as NeedId | null) ?? 'all')
     setSpecKeyword(searchParams.get('q') ?? '')
   }, [searchParams])
@@ -81,25 +101,25 @@ export function CatalogPage({ mode }: CatalogPageProps) {
 
   const baseProducts = useMemo(() => {
     if (mode === 'pc-parts') {
-      return PRODUCTS.filter((p) => p.categoryGroup === 'pc-parts')
+      return products.filter((p) => p.categoryGroup === 'pc-parts')
     }
     if (mode === 'laptop-accessories') {
       if (initialGroup === 'smart-devices') {
-        return PRODUCTS.filter((p) => p.categoryGroup === 'smart-devices')
+        return products.filter((p) => p.categoryGroup === 'smart-devices')
       }
-      return PRODUCTS.filter(
+      return products.filter(
         (p) =>
           p.categoryGroup === 'laptop-accessories' ||
           p.categoryGroup === 'smart-devices'
       )
     }
-    return PRODUCTS
-  }, [mode, initialGroup])
+    return products
+  }, [mode, initialGroup, products])
 
   const availableCategories = useMemo(() => {
     const ids = new Set(baseProducts.map((p) => p.category))
-    return CATEGORIES.filter((c) => ids.has(c.id))
-  }, [baseProducts])
+    return categories.filter((c) => ids.has(c.id))
+  }, [baseProducts, categories])
 
   const categoryScopedProducts = useMemo(() => {
     if (selectedCategory === 'all') return baseProducts
@@ -239,7 +259,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
 
   const activeCategoryMeta =
     selectedCategory !== 'all'
-      ? CATEGORIES.find((c) => c.id === selectedCategory)
+      ? categories.find((c) => c.id === selectedCategory)
       : undefined
 
   const baseGroupTitle =
@@ -812,11 +832,10 @@ export function CatalogPage({ mode }: CatalogPageProps) {
           </div>
 
           {filteredProducts.length > 0 ? (
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
-              {filteredProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
-              ))}
-            </div>
+            <CatalogGrid
+              key={JSON.stringify([mode, initialGroup, selectedCategory, selectedNeed, selectedBrand, priceRange, specKeyword, sortBy])}
+              products={filteredProducts}
+            />
           ) : (
             <div className="rounded-2xl border border-jt-slate/25 bg-white px-6 py-14 text-center">
               <p className="font-display text-lg font-bold text-black">
