@@ -5,6 +5,7 @@ import {
   ApiConsumes,
   ApiCreatedResponse,
   ApiOperation,
+  ApiServiceUnavailableResponse,
   ApiTags,
 } from '@nestjs/swagger';
 import { RoleCode } from '@prisma/client';
@@ -39,6 +40,12 @@ export class UploadsController {
     },
   })
   @ApiCreatedResponse({ type: UploadImageResponseDto, description: 'Processed WebP variants stored' })
+  @ApiServiceUnavailableResponse({
+    description: 'Two image uploads are already in progress. Retry after the time indicated by the Retry-After header.',
+    headers: {
+      'Retry-After': { description: 'Seconds before retrying', schema: { type: 'integer', example: 2 } },
+    },
+  })
   uploadImage(@UploadedFile() file: Express.Multer.File | undefined): Promise<UploadImageResponseDto> {
     return this.uploadsService.processAndStoreImage(file);
   }
