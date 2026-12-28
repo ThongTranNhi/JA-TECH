@@ -17,7 +17,8 @@ import {
   type PromotionGroupId,
   type PromotionItem,
 } from '../data/promotions'
-import { PRODUCTS } from '../data/products'
+import { useCatalog } from '../hooks/useCatalog'
+import { CatalogStatus } from '../components/CatalogStatus'
 import { ProductCard } from '../components/ProductCard'
 
 const ITEMS_PER_PAGE = 9
@@ -36,6 +37,7 @@ function getBadgeClasses(badge: PromotionItem['badge']): string {
 }
 
 export function DealsPage() {
+  const { snapshot: { products }, status } = useCatalog()
   const [promotions] = useState(() => [...activeCampaigns(), ...PROMOTIONS])
   const [searchParams, setSearchParams] = useSearchParams()
   const gridTopRef = useRef<HTMLDivElement>(null)
@@ -113,7 +115,7 @@ export function DealsPage() {
 
   const matchingProducts = useMemo(() => {
     if (!activePromotion) return []
-    const inCategories = PRODUCTS.filter((product) =>
+    const inCategories = products.filter((product) =>
       activePromotion.matchCategories.includes(product.category)
     )
     const discountedFirst = [...inCategories].sort((a, b) => {
@@ -122,7 +124,7 @@ export function DealsPage() {
       return bDisc - aDisc
     })
     return discountedFirst.slice(0, 4)
-  }, [activePromotion])
+  }, [activePromotion, products])
 
   const handleGroupChange = (groupId: PromotionGroupId) => {
     setSelectedGroup(groupId)
@@ -496,6 +498,7 @@ export function DealsPage() {
                 ))}
               </ul>
 
+              {status !== 'ready' && <CatalogStatus />}
               {matchingProducts.length > 0 && (
                 <div className="mt-6">
                   <div className="mb-3 flex items-center justify-between gap-2">
