@@ -93,7 +93,15 @@ export function AdminProductsView() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null)
 
   const [form, setForm] = useState<ProductFormState | null>(null)
-  const [specDefs, setSpecDefs] = useState<SpecDefinitionDto[]>([])
+  const [specCatalog, setSpecCatalog] = useState<{
+    categoryId: string
+    definitions: SpecDefinitionDto[] | null
+  } | null>(null)
+  const [specReload, setSpecReload] = useState(0)
+  const formCategoryId = form?.categoryId
+  const currentSpecCatalog = specCatalog?.categoryId === formCategoryId ? specCatalog : null
+  const specDefs = currentSpecCatalog?.definitions ?? []
+  const waitingForSpecs = Boolean(formCategoryId && (!form?.id || form.specsDirty) && !currentSpecCatalog?.definitions)
 
   const loadTaxonomies = useCallback(async () => {
     try {
@@ -135,18 +143,21 @@ export function AdminProductsView() {
     void loadProducts()
   }, [loadProducts])
 
-  async function loadSpecsForCategory(catId: string) {
-    if (!catId) {
-      setSpecDefs([])
-      return
+  useEffect(() => {
+    if (!formCategoryId) return
+    let active = true
+    void adminApi.listSpecDefinitions(formCategoryId).then(
+      (res) => {
+        if (active) setSpecCatalog({ categoryId: formCategoryId, definitions: res.data })
+      },
+      () => {
+        if (active) setSpecCatalog({ categoryId: formCategoryId, definitions: null })
+      },
+    )
+    return () => {
+      active = false
     }
-    try {
-      const res = await adminApi.listSpecDefinitions(catId)
-      setSpecDefs(res.data)
-    } catch {
-      setSpecDefs([])
-    }
-  }
+  }, [formCategoryId, specReload])
 
   function openCreate() {
     setMessage(null)
@@ -154,7 +165,6 @@ export function AdminProductsView() {
     const defaultCat = categories[0]?.id ?? ''
     const defaultBrand = brands[0]?.id ?? ''
     setForm(emptyProductForm(defaultCat, defaultBrand))
-    void loadSpecsForCategory(defaultCat)
   }
 
   async function openEdit(id: string) {
@@ -190,20 +200,18 @@ export function AdminProductsView() {
         imagesDirty: false,
         specsDirty: false,
       })
-      await loadSpecsForCategory(detail.categoryId)
     } catch (err) {
       setErrorMsg(err instanceof ApiError ? err.message : 'Không thể đọc chi tiết sản phẩm.')
     }
   }
 
   function handleCategoryChange(nextCatId: string) {
-    if (!form) return
-    const hasOldSpecValues = Object.values(form.specValues).some((v) => v !== '' && v !== false)
+    if (!form || nextCatId === form.categoryId) return
+    const hasOldSpecValues = Object.values(form.specValues).some((value) => value !== '')
     if (hasOldSpecValues && !window.confirm('Đổi danh mục sẽ thay bộ thông số kỹ thuật hiện tại. Tiếp tục?')) {
       return
     }
     setForm({ ...form, categoryId: nextCatId, specValues: {}, specsDirty: true })
-    void loadSpecsForCategory(nextCatId)
   }
 
   async function handleFileUpload(fileList: FileList | null) {
@@ -235,7 +243,7 @@ export function AdminProductsView() {
 
   async function handleSave(e: FormEvent) {
     e.preventDefault()
-    if (!form || saving) return
+    if (!form || saving || uploading || waitingForSpecs) return
     setSaving(true)
     setMessage(null)
     setErrorMsg(null)
@@ -471,6 +479,24 @@ export function AdminProductsView() {
             )}
           </div>
 
+          {formCategoryId && !currentSpecCatalog && (
+            <p role="status">Đang tải thông số kỹ thuật…</p>
+          )}
+          {currentSpecCatalog && currentSpecCatalog.definitions === null && (
+            <div>
+              <p role="alert">Không tải được thông số của danh mục.</p>
+              <button
+                type="button"
+                className="ja-button"
+                onClick={() => {
+                  setSpecCatalog(null)
+                  setSpecReload((count) => count + 1)
+                }}
+              >
+                Thử tải lại thông số
+              </button>
+            </div>
+          )}
           {specDefs.length > 0 && (
             <div className="space-y-2 border-t pt-3">
               <h3 className="text-xs font-bold uppercase">Thông số kỹ thuật theo danh mục</h3>
@@ -525,7 +551,7 @@ export function AdminProductsView() {
           )}
 
           <div className="ja-editor-actions">
-            <button type="submit" className="ja-button ja-primary" disabled={saving || uploading}>
+            <button type="submit" className="ja-button ja-primary" disabled={saving || uploading || waitingForSpecs}>
               {saving ? 'Đang lưu...' : 'Lưu sản phẩm'}
             </button>
             <button type="button" className="ja-button" onClick={() => setForm(null)}>
