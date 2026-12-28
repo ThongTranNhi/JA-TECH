@@ -9,6 +9,7 @@ import sharp from 'sharp';
 import { AppModule } from '../../src/app.module';
 import { configureApp } from '../../src/common/utils/configure-app';
 import { JWT_ALGORITHM } from '../../src/modules/auth/auth.constants';
+import { UploadsService } from '../../src/modules/uploads/uploads.service';
 import { UsersService } from '../../src/modules/users/users.service';
 import { PrismaService } from '../../src/prisma/prisma.service';
 
@@ -190,6 +191,77 @@ describe('CP-07 uploads HTTP & /media (e2e)', () => {
     }
   });
 
+  it('rejects a third upload before multipart parsing and frees slots after errors', async () => {
+    const png = await sharp({ create: { width: 32, height: 32, channels: 3, background: 'red' } })
+      .png()
+      .toBuffer();
+    const endpoint = `${baseUrl}/api/v1/admin/uploads/images`;
+    const authorization = `Bearer ${staffToken}`;
+    const uploads = app.get(UploadsService);
+    const processImage = uploads.processAndStoreImage.bind(uploads);
+
+    /** Holds an admitted handler until the test releases it. */
+    function gate() {
+      let enter!: () => void;
+      let release!: () => void;
+      const entered = new Promise<void>((resolve) => { enter = resolve; });
+      const released = new Promise<void>((resolve) => { release = resolve; });
+      return { enter, entered, release, released };
+    }
+
+    const first = gate();
+    const second = gate();
+    const spy = jest.spyOn(uploads, 'processAndStoreImage').mockImplementation(async (file) => {
+      const hold = file?.originalname === 'first.png' ? first : file?.originalname === 'second.png' ? second : undefined;
+      if (hold) {
+        hold.enter();
+        await hold.released;
+      }
+      return processImage(file);
+    });
+
+    /** Posts an image and fails promptly if the server does not respond. */
+    function postImage(name: string, bytes: Buffer) {
+      const form = new FormData();
+      form.append('file', new Blob([new Uint8Array(bytes)], { type: 'image/png' }), name);
+      return fetch(endpoint, { method: 'POST', headers: { authorization }, body: form, signal: AbortSignal.timeout(4000) });
+    }
+
+    /** Resolves on admission or fails if the request completes before reaching the handler. */
+    async function waitForAdmission(entered: Promise<void>, request: Promise<Response>) {
+      await Promise.race([entered, request.then(() => { throw new Error('Upload completed before admission'); })]);
+    }
+
+    /** Sends malformed multipart to distinguish early rejection from Multer validation. */
+    const malformedUpload = () => fetch(endpoint, {
+      method: 'POST', headers: { authorization, 'content-type': 'multipart/form-data' }, body: 'bad multipart',
+      signal: AbortSignal.timeout(4000),
+    });
+
+    const firstResponse = postImage('first.png', Buffer.from('not an image'));
+    const secondResponse = postImage('second.png', png);
+    try {
+      await Promise.all([waitForAdmission(first.entered, firstResponse), waitForAdmission(second.entered, secondResponse)]);
+      const busy = await malformedUpload();
+      expect(busy.status).toBe(503);
+      expect(busy.headers.get('retry-after')).toBe('2');
+      expect((await busy.json()) as unknown).toMatchObject({ success: false, path: '/api/v1/admin/uploads/images' });
+      expect(spy).toHaveBeenCalledTimes(2);
+
+      first.release();
+      expect((await firstResponse).status).toBe(400);
+      expect((await malformedUpload()).status).toBe(400);
+      expect((await postImage('retry.png', png)).status).toBe(201);
+      second.release();
+      expect((await secondResponse).status).toBe(201);
+    } finally {
+      first.release();
+      second.release();
+      await Promise.allSettled([firstResponse, secondResponse]);
+      spy.mockRestore();
+    }
+  });
+
   it('documents multipart image upload in Swagger', async () => {
     const res = await fetch(`${baseUrl}/api/docs-json`);
     expect(res.status).toBe(200);
@@ -199,5 +271,6 @@ describe('CP-07 uploads HTTP & /media (e2e)', () => {
     const op = doc.paths['/api/v1/admin/uploads/images'].post;
     expect(op.requestBody.content['multipart/form-data']).toBeDefined();
     expect(op.responses['201']).toBeDefined();
+    expect(op.responses['503']).toMatchObject({ headers: { 'Retry-After': expect.any(Object) } });
   });
 });

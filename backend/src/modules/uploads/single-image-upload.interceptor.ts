@@ -5,11 +5,14 @@ import {
   Injectable,
   NestInterceptor,
   PayloadTooLargeException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { Request, Response } from 'express';
 import multer, { MulterError } from 'multer';
-import { Observable } from 'rxjs';
+import { defer, lastValueFrom, Observable } from 'rxjs';
+
+const MAX_CONCURRENT_IMAGE_UPLOADS = 2;
 
 /**
  * Dynamic Multer interceptor enforcing exactly one multipart field named `file`
@@ -17,14 +20,35 @@ import { Observable } from 'rxjs';
  */
 @Injectable()
 export class SingleImageUploadInterceptor implements NestInterceptor {
+  private activeUploads = 0;
+
   constructor(private readonly configService: ConfigService) {}
 
-  /** Parses the incoming multipart request using memoryStorage with strict file/size limits. */
-  async intercept(context: ExecutionContext, next: CallHandler): Promise<Observable<unknown>> {
+  /** Limits per-process uploads from multipart parsing through image processing and storage. */
+  intercept(context: ExecutionContext, next: CallHandler): Observable<unknown> {
     const ctx = context.switchToHttp();
     const req = ctx.getRequest<Request>();
     const res = ctx.getResponse<Response>();
 
+    return defer(async () => {
+      if (this.activeUploads >= MAX_CONCURRENT_IMAGE_UPLOADS) {
+        res.setHeader('Retry-After', '2');
+        throw new ServiceUnavailableException();
+      }
+
+      this.activeUploads++;
+      try {
+        await this.parseUpload(req, res);
+        // Sharp and storage can continue if the HTTP client disconnects. Hold the slot until the handler settles.
+        return await lastValueFrom(next.handle());
+      } finally {
+        this.activeUploads--;
+      }
+    });
+  }
+
+  /** Parses a single in-memory multipart file with the configured byte limit. */
+  private parseUpload(req: Request, res: Response): Promise<void> {
     const maxMb = this.configService.get<number>('uploadMaxSizeMb') ?? 5;
     const maxBytes = Math.floor(maxMb * 1024 * 1024);
 
@@ -36,7 +60,7 @@ export class SingleImageUploadInterceptor implements NestInterceptor {
       },
     }).single('file');
 
-    await new Promise<void>((resolve, reject) => {
+    return new Promise<void>((resolve, reject) => {
       upload(req, res, (err: unknown) => {
         if (!err) {
           resolve();
@@ -68,7 +92,5 @@ export class SingleImageUploadInterceptor implements NestInterceptor {
         );
       });
     });
-
-    return next.handle();
   }
 }
