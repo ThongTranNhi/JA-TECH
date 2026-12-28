@@ -86,3 +86,4 @@ Các tính năng **chưa tích hợp** trong bản demo:
 - Đăng nhập / quản lý tài khoản người dùng thực tế.
 - Tồn kho thực tế và đồng bộ đơn hàng.
 - Cổng thanh toán trực tuyến và quy trình đặt hàng thật.
+- Sau khi deploy, mở /tim-kiem và kiểm tra /api/v1/products?pageSize=1 trả JSON.
