@@ -32,6 +32,7 @@ export interface ProductVariant {
 
 export interface Product {
   id: string
+  dbId?: string
   slug: string
   name: string
   brand: string

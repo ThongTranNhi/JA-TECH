@@ -11,16 +11,20 @@ import {
   ShoppingBag,
   Star,
 } from 'lucide-react'
-import { useCatalog } from '../hooks/useCatalog'
+import { getCategoryName, PRODUCTS } from '../data/products'
 import { calcDiscountPercent, formatVnd } from '../utils/format'
 import { useCart } from '../hooks/useCart'
+import { useCatalog } from '../hooks/useCatalog'
 import { ProductCard } from '../components/ProductCard'
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const { snapshot: { products, categories } } = useCatalog()
-  const product = products.find((item) => item.slug === id) ?? products.find((item) => item.id === id)
-  const { addItem } = useCart()
+  const { snapshot: { products } } = useCatalog()
+  const catalogList = products.length > 0 ? products : PRODUCTS
+  const product = id
+    ? catalogList.find((item) => item.slug === id) ?? catalogList.find((item) => item.id === id)
+    : undefined
+  const { addProduct, pendingProductIds } = useCart()
   const [selectedVariantId, setSelectedVariantId] = useState('')
   const [quantity, setQuantity] = useState(1)
 
@@ -45,25 +49,15 @@ export function ProductDetailPage() {
   const activeVariant = product.variants?.find((variant) => variant.id === selectedVariantId)
   const finalPrice = product.price + (activeVariant?.priceDelta ?? 0)
   const discount = calcDiscountPercent(finalPrice, product.originalPrice)
-  const category = categories.find((item) => item.id === product.category)
-  const related = products.filter(
+  const isPending = Boolean(product.dbId && pendingProductIds.has(product.dbId))
+  const isOutOfStock = product.stockStatus === 'Hết hàng'
+  const related = catalogList.filter(
     (item) => item.id !== product.id && (item.category === product.category || item.categoryGroup === product.categoryGroup),
   ).slice(0, 4)
 
   function handleAddToCart() {
     if (!product) return
-    addItem(
-      {
-        key: activeVariant ? `${product.id}::${activeVariant.id}` : product.id,
-        productId: product.id,
-        name: product.name,
-        variantLabel: activeVariant?.label,
-        price: finalPrice,
-        image: product.image,
-        href: `/san-pham/${product.slug}`,
-      },
-      quantity,
-    )
+    void addProduct(product, quantity)
   }
 
   return (
@@ -71,8 +65,8 @@ export function ProductDetailPage() {
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-jt-slate sm:text-sm">
         <Link to="/" className="transition hover:text-jt-burgundy">Trang chủ</Link>
         <ChevronRight className="h-3.5 w-3.5 text-jt-slate/50" aria-hidden="true" />
-        <Link to={category?.route ?? '/tim-kiem'} className="transition hover:text-jt-burgundy">
-          {product.categoryName}
+        <Link to={product.categoryGroup === 'pc-parts' ? '/linh-kien-pc' : '/laptop-phu-kien'} className="transition hover:text-jt-burgundy">
+          {getCategoryName(product.category)}
         </Link>
         <ChevronRight className="h-3.5 w-3.5 text-jt-slate/50" aria-hidden="true" />
         <span className="max-w-[48vw] truncate font-semibold text-black" aria-current="page">{product.name}</span>
@@ -83,7 +77,7 @@ export function ProductDetailPage() {
           <div className="relative grid min-h-[340px] place-items-center overflow-hidden rounded-[26px] border border-jt-slate/15 bg-[#f4f4f1] p-6 sm:min-h-[480px] sm:p-12">
             <div className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(#d7d9d6 0.75px, transparent 0.75px)', backgroundSize: '18px 18px' }} />
             <img
-              src={product.imageLarge || product.image || undefined}
+              src={product.image}
               alt={product.name}
               fetchPriority="high"
               decoding="async"
@@ -97,7 +91,7 @@ export function ProductDetailPage() {
             )}
           </div>
           <div className="mt-4 flex items-center justify-between border-b border-jt-slate/20 pb-3 text-xs text-jt-slate">
-            <span className="font-semibold text-black">{product.brand} <span className="mx-1 text-jt-slate/50">/</span> {product.categoryName}</span>
+            <span className="font-semibold text-black">{product.brand} <span className="mx-1 text-jt-slate/50">/</span> {getCategoryName(product.category)}</span>
             <span>Ảnh và thông tin theo dữ liệu sản phẩm mẫu</span>
           </div>
         </div>
@@ -152,11 +146,18 @@ export function ProductDetailPage() {
               <span className="min-w-8 text-center text-sm font-bold tabular-nums text-black">{quantity}</span>
               <button type="button" aria-label="Tăng số lượng" onClick={() => setQuantity((value) => value + 1)} className="grid h-11 w-10 place-items-center text-jt-slate transition hover:text-jt-burgundy"><Plus className="h-4 w-4" /></button>
             </div>
-            <button type="button" onClick={handleAddToCart} className="group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-jt-burgundy px-5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(168,43,69,0.18)] transition hover:-translate-y-0.5 hover:brightness-95 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy">
-              <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" /> Thêm vào giỏ hàng <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+            <button
+              type="button"
+              disabled={isPending || isOutOfStock}
+              onClick={handleAddToCart}
+              className="group inline-flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-jt-burgundy px-5 text-sm font-bold text-white shadow-[0_8px_18px_rgba(168,43,69,0.18)] transition hover:-translate-y-0.5 hover:brightness-95 disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
+            >
+              <ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true" />
+              {isPending ? 'Đang thêm vào giỏ...' : isOutOfStock ? 'Hết hàng' : 'Thêm vào giỏ hàng'}
+              <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
             </button>
           </div>
-          <p className="mt-2 text-[11px] leading-5 text-jt-slate">Thao tác thêm vào giỏ hàng đang dùng dữ liệu demo; giá và tồn kho cần được xác nhận khi kết nối backend.</p>
+          <p className="mt-2 text-[11px] leading-5 text-jt-slate">Giá và tồn kho được đồng bộ trực tiếp theo tài khoản khách hàng khi thêm vào giỏ.</p>
 
           <div className="mt-5 border-y border-jt-slate/20">
             <div className="flex items-start gap-3 py-4">

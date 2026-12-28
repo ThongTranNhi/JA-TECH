@@ -113,6 +113,7 @@ export async function loadCatalog(signal: AbortSignal): Promise<CatalogSnapshot>
 
     return {
       id: product.sku,
+      dbId: product.id,
       slug: product.slug,
       name: product.name,
       brand,

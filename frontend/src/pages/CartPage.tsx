@@ -1,147 +1,322 @@
 import { Link } from 'react-router-dom'
-import { ArrowLeft, ArrowRight, Minus, Plus, ShieldCheck, ShoppingBag, Trash2, Truck } from 'lucide-react'
+import {
+  AlertTriangle,
+  ArrowRight,
+  Lock,
+  Minus,
+  Plus,
+  RefreshCw,
+  ShoppingBag,
+  Trash2,
+} from 'lucide-react'
+import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
-import { formatVnd } from '../utils/format'
+import { formatVndString } from '../utils/format'
 
 export function CartPage() {
-  const { items, totalCount, subtotal, updateQuantity, removeItem, clearCart } = useCart()
+  const { status: authStatus } = useAuth()
+  const {
+    items,
+    subtotalStr,
+    loading,
+    cartError,
+    pendingProductIds,
+    canCheckout,
+    refreshCart,
+    updateQuantity,
+    removeItem,
+  } = useCart()
+
+  const hasIssueItems = items.some((item) => item.status !== 'AVAILABLE')
 
   return (
-    <div className="min-h-[65vh] bg-jt-sand-tint/35">
-      <div className="mx-auto max-w-7xl px-4 py-7 sm:px-6 sm:py-10 lg:px-8">
+    <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="border-b border-jt-slate/25 pb-6">
         <nav aria-label="Breadcrumb" className="text-xs text-jt-slate">
-          <Link to="/" className="transition-colors hover:text-jt-burgundy">Trang chủ</Link>
-          <span className="mx-2 text-jt-slate/50">/</span>
-          <span aria-current="page" className="font-semibold text-jt-navy">Giỏ hàng</span>
+          <Link to="/" className="hover:text-black">
+            Trang chủ
+          </Link>
+          <span className="mx-2">/</span>
+          <span className="font-medium text-black">Giỏ hàng</span>
         </nav>
-
-        <header className="mt-5 flex flex-wrap items-end justify-between gap-4 border-b border-jt-slate/20 pb-5">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-jt-burgundy">JATech · Đơn hàng của bạn</p>
-            <h1 className="mt-1 font-display text-3xl font-extrabold tracking-tight text-jt-navy sm:text-4xl">Giỏ hàng</h1>
-            <p className="mt-1.5 text-sm text-jt-slate" aria-live="polite">
-              {totalCount === 0 ? 'Chưa có sản phẩm nào được chọn.' : `${totalCount} sản phẩm đang có trong giỏ hàng.`}
-            </p>
-          </div>
-          {items.length > 0 && (
+        <div className="mt-2 flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight text-black sm:text-3xl">
+            Giỏ hàng của bạn
+          </h1>
+          {authStatus === 'authenticated' && (
             <button
               type="button"
-              onClick={clearCart}
-              className="inline-flex min-h-10 items-center gap-2 rounded-lg px-2 text-sm font-semibold text-jt-slate transition-colors hover:bg-jt-burgundy/5 hover:text-jt-burgundy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jt-burgundy"
+              onClick={() => void refreshCart()}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-jt-slate/30 px-3 py-1.5 text-xs font-semibold text-black hover:bg-jt-sand/15 disabled:opacity-50"
             >
-              <Trash2 className="h-4 w-4" aria-hidden="true" /> Xóa toàn bộ
+              <RefreshCw className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Làm mới giỏ
             </button>
           )}
-        </header>
-
-        {items.length === 0 ? (
-          <section className="mx-auto mt-10 max-w-2xl border-y border-jt-slate/20 py-12 text-center sm:py-16" aria-labelledby="empty-cart-heading">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-jt-burgundy/5 text-jt-navy">
-              <ShoppingBag className="h-7 w-7" aria-hidden="true" />
-            </div>
-            <h2 id="empty-cart-heading" className="mt-4 font-display text-2xl font-extrabold text-jt-navy">Giỏ hàng đang trống</h2>
-            <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-jt-slate">
-              Chọn sản phẩm bạn cần, hoặc dựng cấu hình riêng trong công cụ Build PC. Sản phẩm đã thêm sẽ xuất hiện tại đây.
-            </p>
-            <div className="mt-6 flex flex-wrap justify-center gap-3">
-              <Link to="/linh-kien-pc" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-jt-burgundy px-5 text-sm font-bold text-jt-sand transition-colors hover:bg-jt-burgundy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jt-burgundy focus-visible:ring-offset-2">
-                Khám phá sản phẩm <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Link>
-              <Link to="/build-pc" className="inline-flex min-h-11 items-center justify-center rounded-xl border border-jt-navy/25 px-5 text-sm font-bold text-jt-navy transition-colors hover:bg-jt-burgundy/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jt-burgundy">
-                Tự Build PC
-              </Link>
-            </div>
-          </section>
-        ) : (
-          <div className="mt-6 grid items-start gap-8 md:grid-cols-[minmax(0,1fr)_340px] md:gap-8 xl:gap-10">
-            <section aria-labelledby="cart-items-heading" className="min-w-0">
-              <div className="flex items-center justify-between border-b border-jt-slate/20 pb-3">
-                <h2 id="cart-items-heading" className="font-display text-lg font-extrabold text-jt-navy">Sản phẩm đã chọn</h2>
-                <span className="text-xs font-semibold text-jt-slate">Giá hiển thị theo từng sản phẩm</span>
-              </div>
-
-              <ul className="divide-y divide-jt-slate/20">
-                {items.map((item) => (
-                  <li key={item.key} className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-x-4 gap-y-3 py-5 md:grid-cols-[104px_minmax(0,1fr)_auto] md:gap-x-4 xl:grid-cols-[112px_minmax(0,1fr)_auto] xl:gap-x-5">
-                    <Link to={item.href} aria-label={`Xem ${item.name}`} className="flex h-24 w-[88px] shrink-0 items-center justify-center overflow-hidden rounded-xl bg-jt-slate/5 p-2 md:h-24 md:w-[104px] xl:w-28">
-                      <img src={item.image} alt={item.name} className="h-full w-full object-contain" />
-                    </Link>
-
-                    <div className="min-w-0">
-                      <Link to={item.href} className="font-display text-base font-bold leading-6 text-jt-navy transition-colors hover:text-jt-burgundy">
-                        {item.name}
-                      </Link>
-                      {item.variantLabel && <p className="mt-1 text-xs text-jt-slate">{item.variantLabel}</p>}
-                      {item.buildSummary && item.buildSummary.length > 0 && (
-                        <p className="mt-2 line-clamp-2 text-xs leading-5 text-jt-slate">{item.buildSummary.join(' · ')}</p>
-                      )}
-                      <p className="mt-2 text-sm font-bold tabular-nums text-jt-burgundy">{formatVnd(item.price)} <span className="font-normal text-jt-slate">/ sản phẩm</span></p>
-                    </div>
-
-                    <div className="col-span-2 flex items-center justify-between gap-3 md:col-span-1 md:flex-col md:items-end md:justify-center">
-                      <div className="inline-flex h-10 items-center rounded-lg border border-jt-slate/25 bg-white" aria-label={`Số lượng ${item.name}`}>
-                        <button type="button" aria-label={`Giảm số lượng ${item.name}`} onClick={() => updateQuantity(item.key, item.quantity - 1)} className="flex h-10 w-10 items-center justify-center rounded-l-lg text-jt-navy transition-colors hover:bg-jt-sand-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-jt-burgundy">
-                          <Minus className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                        <span className="min-w-8 text-center text-sm font-bold tabular-nums text-jt-navy" aria-live="polite">{item.quantity}</span>
-                        <button type="button" aria-label={`Tăng số lượng ${item.name}`} onClick={() => updateQuantity(item.key, item.quantity + 1)} className="flex h-10 w-10 items-center justify-center rounded-r-lg text-jt-navy transition-colors hover:bg-jt-sand-tint focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-jt-burgundy">
-                          <Plus className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                      <div className="flex items-center gap-3">
-                        <span className="font-display text-base font-extrabold tabular-nums text-jt-navy">{formatVnd(item.price * item.quantity)}</span>
-                        <button type="button" aria-label={`Xóa ${item.name} khỏi giỏ hàng`} onClick={() => removeItem(item.key)} className="flex h-10 w-10 items-center justify-center rounded-lg text-jt-slate transition-colors hover:bg-jt-burgundy/5 hover:text-jt-burgundy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-jt-burgundy">
-                          <Trash2 className="h-4 w-4" aria-hidden="true" />
-                        </button>
-                      </div>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-
-              <Link to="/linh-kien-pc" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-jt-navy transition-colors hover:text-jt-burgundy">
-                <ArrowLeft className="h-4 w-4" aria-hidden="true" /> Tiếp tục mua sắm
-              </Link>
-            </section>
-
-            <aside aria-labelledby="order-summary-heading" className="lg:sticky lg:top-32">
-              <div className="rounded-2xl border border-jt-slate/15 bg-white p-5 shadow-[0_10px_35px_rgba(20,35,50,0.06)] sm:p-6">
-                <h2 id="order-summary-heading" className="font-display text-xl font-extrabold text-jt-navy">Tóm tắt đơn hàng</h2>
-                <dl className="mt-5 space-y-3 border-b border-jt-slate/15 pb-4 text-sm">
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-jt-slate">Số lượng sản phẩm</dt>
-                    <dd className="font-semibold tabular-nums text-jt-navy">{totalCount}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-jt-slate">Tạm tính</dt>
-                    <dd className="font-semibold tabular-nums text-jt-navy">{formatVnd(subtotal)}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-jt-slate">Giao hàng</dt>
-                    <dd className="max-w-[55%] text-right text-xs leading-5 text-jt-slate">Xác nhận ở bước đặt hàng</dd>
-                  </div>
-                </dl>
-
-                <div className="mt-4 flex items-end justify-between gap-3">
-                  <span className="font-display text-base font-bold text-jt-navy">Tổng tạm tính</span>
-                  <span className="text-xl font-extrabold tabular-nums text-jt-burgundy sm:text-2xl">{formatVnd(subtotal)}</span>
-                </div>
-                <p className="mt-2 text-xs leading-5 text-jt-slate">Phí giao hàng và ưu đãi (nếu có) sẽ được xác nhận trước khi đặt hàng.</p>
-
-                <button type="button" disabled className="mt-5 inline-flex min-h-12 w-full cursor-not-allowed items-center justify-center gap-2 rounded-xl bg-jt-burgundy/45 px-4 text-sm font-bold text-jt-sand" aria-describedby="checkout-status">
-                  Tiến hành đặt hàng <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </button>
-                <p id="checkout-status" className="mt-2 text-center text-[11px] leading-5 text-jt-slate">Chức năng đặt hàng sẽ hoạt động sau khi kết nối hệ thống backend.</p>
-
-                <div className="mt-5 space-y-3 border-t border-jt-slate/15 pt-4 text-xs leading-5 text-jt-slate">
-                  <p className="flex items-start gap-2"><Truck className="mt-0.5 h-4 w-4 shrink-0 text-jt-blue" aria-hidden="true" /> Chi phí và hình thức giao nhận cần được xác nhận theo đơn hàng.</p>
-                  <p className="flex items-start gap-2"><ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-jt-blue" aria-hidden="true" /> Xem <Link to="/bao-hanh" className="font-semibold text-jt-navy underline underline-offset-2 hover:text-jt-burgundy">chính sách bảo hành</Link> trước khi mua.</p>
-                </div>
-              </div>
-            </aside>
-          </div>
-        )}
+        </div>
       </div>
+
+      {authStatus === 'loading' ? (
+        <div className="mt-10 rounded-2xl border border-jt-slate/25 bg-white px-6 py-16 text-center text-sm text-jt-slate">
+          Đang kiểm tra phiên đăng nhập và tải giỏ hàng...
+        </div>
+      ) : authStatus === 'anonymous' ? (
+        <div className="mt-10 rounded-2xl border border-jt-slate/25 bg-white px-6 py-16 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-jt-navy/10 text-jt-navy">
+            <Lock className="h-7 w-7" aria-hidden="true" />
+          </div>
+          <h2 className="mt-4 font-display text-xl font-bold text-black">
+            Đăng nhập để xem giỏ hàng
+          </h2>
+          <p className="mt-1.5 text-sm text-jt-slate">
+            Giỏ hàng được đồng bộ trực tiếp theo tài khoản khách hàng của bạn.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              to={`/dang-nhap?redirect=${encodeURIComponent('/gio-hang')}`}
+              className="inline-flex items-center gap-2 rounded-xl bg-jt-burgundy px-5 py-2.5 text-sm font-semibold text-white hover:bg-jt-navy"
+            >
+              Đăng nhập / Đăng ký
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Link>
+            <Link
+              to="/linh-kien-pc"
+              className="inline-flex items-center gap-2 rounded-xl border border-jt-slate/35 bg-white px-5 py-2.5 text-sm font-semibold text-black hover:bg-jt-sand/15"
+            >
+              Xem sản phẩm
+            </Link>
+          </div>
+        </div>
+      ) : (
+        <>
+          {cartError && (
+            <div
+              role="alert"
+              className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-sm text-red-900"
+            >
+              <span>{cartError}</span>
+              <button
+                type="button"
+                onClick={() => void refreshCart()}
+                className="rounded-lg bg-red-700 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-800"
+              >
+                Thử lại
+              </button>
+            </div>
+          )}
+
+          {loading && items.length === 0 ? (
+            <div className="mt-10 rounded-2xl border border-jt-slate/25 bg-white px-6 py-16 text-center text-sm text-jt-slate">
+              Đang tải giỏ hàng từ máy chủ...
+            </div>
+          ) : items.length === 0 ? (
+            <div className="mt-10 rounded-2xl border border-jt-slate/25 bg-white px-6 py-16 text-center">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-jt-slate/10 text-jt-slate">
+                <ShoppingBag className="h-7 w-7" aria-hidden="true" />
+              </div>
+              <h2 className="mt-4 font-display text-xl font-bold text-black">
+                Giỏ hàng đang trống
+              </h2>
+              <p className="mt-1.5 text-sm text-jt-slate">
+                Hãy khám phá linh kiện PC, laptop hoặc màn hình để thêm vào giỏ hàng của bạn.
+              </p>
+              <div className="mt-6 flex flex-wrap justify-center gap-3">
+                <Link
+                  to="/linh-kien-pc"
+                  className="inline-flex items-center gap-2 rounded-xl bg-jt-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-jt-terracotta"
+                >
+                  Khám phá linh kiện PC
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Link>
+                <Link
+                  to="/don-hang"
+                  className="inline-flex items-center gap-2 rounded-xl border border-jt-slate/35 bg-white px-5 py-2.5 text-sm font-semibold text-black hover:bg-jt-sand/15"
+                >
+                  Xem đơn hàng đã đặt
+                </Link>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-6 lg:grid-cols-12">
+              <div className="space-y-4 lg:col-span-8">
+                {items.map((item) => {
+                  const isPending = pendingProductIds.has(item.productId)
+                  const isUnavailable = item.status === 'UNAVAILABLE'
+                  const isInsufficient = item.status === 'INSUFFICIENT_STOCK'
+
+                  return (
+                    <div
+                      key={item.key}
+                      className={`flex flex-col gap-4 rounded-2xl border p-4 sm:flex-row sm:items-center ${
+                        isUnavailable
+                          ? 'border-red-300 bg-red-50/40'
+                          : isInsufficient
+                            ? 'border-amber-300 bg-amber-50/40'
+                            : 'border-jt-slate/25 bg-white'
+                      }`}
+                    >
+                      <Link
+                        to={item.href}
+                        className="flex h-24 w-32 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-jt-slate/10"
+                      >
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.name}
+                            className="h-full w-full object-contain p-1.5"
+                          />
+                        ) : (
+                          <ShoppingBag className="h-7 w-7 text-jt-slate/50" aria-hidden="true" />
+                        )}
+                      </Link>
+
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <Link
+                            to={item.href}
+                            className="font-display text-base font-bold text-black hover:underline"
+                          >
+                            {item.name}
+                          </Link>
+                          {isUnavailable && (
+                            <span className="rounded bg-red-100 px-2 py-0.5 text-[11px] font-bold text-red-800">
+                              Không khả dụng
+                            </span>
+                          )}
+                          {isInsufficient && (
+                            <span className="rounded bg-amber-100 px-2 py-0.5 text-[11px] font-bold text-amber-900">
+                              Tồn kho còn {item.availableQuantity}
+                            </span>
+                          )}
+                        </div>
+
+                        {item.sku && (
+                          <p className="mt-0.5 text-xs text-jt-slate">SKU: {item.sku}</p>
+                        )}
+
+                        <p className="mt-2 text-sm font-bold text-jt-burgundy tabular-nums">
+                          {item.unitPriceStr !== null
+                            ? formatVndString(item.unitPriceStr)
+                            : 'Sản phẩm hiện không khả dụng'}
+                        </p>
+
+                        {isInsufficient && (
+                          <p className="mt-1 text-xs font-medium text-amber-800">
+                            Vui lòng giảm số lượng xuống tối đa {item.availableQuantity} để đặt hàng.
+                          </p>
+                        )}
+                        {isUnavailable && (
+                          <p className="mt-1 text-xs font-medium text-red-700">
+                            Sản phẩm này hiện ngừng kinh doanh hoặc không còn khả dụng. Hãy xóa khỏi giỏ để tiếp tục.
+                          </p>
+                        )}
+                      </div>
+
+                      <div className="flex items-center justify-between gap-4 sm:flex-col sm:items-end">
+                        <div className="inline-flex items-center rounded-lg border border-jt-slate/35 bg-white">
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            aria-label={`Giảm số lượng ${item.name}`}
+                            onClick={() => void updateQuantity(item.productId, item.quantity - 1)}
+                            className="flex h-9 w-9 items-center justify-center text-black hover:bg-jt-sand/15 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Minus className="h-3.5 w-3.5" />
+                          </button>
+                          <span className="min-w-8 text-center text-sm font-bold text-black tabular-nums">
+                            {item.quantity}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={isPending || isUnavailable}
+                            aria-label={`Tăng số lượng ${item.name}`}
+                            onClick={() => void updateQuantity(item.productId, item.quantity + 1)}
+                            className="flex h-9 w-9 items-center justify-center text-black hover:bg-jt-sand/15 disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+
+                        <div className="flex items-center gap-3">
+                          <span className="text-sm font-extrabold text-jt-burgundy tabular-nums">
+                            {item.lineTotalStr !== null ? formatVndString(item.lineTotalStr) : '—'}
+                          </span>
+                          <button
+                            type="button"
+                            disabled={isPending}
+                            aria-label={`Xóa ${item.name}`}
+                            onClick={() => void removeItem(item.productId)}
+                            className="rounded-lg p-2 text-jt-slate/70 hover:bg-jt-navy/10 hover:text-black disabled:cursor-not-allowed disabled:opacity-40"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )
+                })}
+              </div>
+
+              <aside className="lg:col-span-4">
+                <div className="sticky top-28 rounded-2xl border border-jt-slate/25 bg-white p-6">
+                  <h2 className="font-display text-lg font-bold text-black">
+                    Tạm tính đơn hàng
+                  </h2>
+                  <dl className="mt-4 space-y-2.5 border-b border-jt-slate/25 pb-4 text-sm">
+                    <div className="flex justify-between">
+                      <dt className="text-jt-slate">Tạm tính</dt>
+                      <dd className="font-semibold text-black tabular-nums">
+                        {formatVndString(subtotalStr)}
+                      </dd>
+                    </div>
+                    <div className="flex justify-between">
+                      <dt className="text-jt-slate">Phương thức</dt>
+                      <dd className="font-medium text-black">Thanh toán khi nhận hàng (COD)</dd>
+                    </div>
+                  </dl>
+
+                  <div className="mt-4 flex items-baseline justify-between">
+                    <span className="font-display text-base font-bold text-black">
+                      Tổng cộng
+                    </span>
+                    <span className="text-2xl font-extrabold text-jt-burgundy tabular-nums">
+                      {formatVndString(subtotalStr)}
+                    </span>
+                  </div>
+
+                  {hasIssueItems && (
+                    <div className="mt-4 flex items-start gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-xs text-amber-900">
+                      <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                      <p>
+                        Giỏ hàng có sản phẩm không đủ tồn kho hoặc không khả dụng. Vui lòng điều chỉnh hoặc xóa bớt trước khi đặt COD.
+                      </p>
+                    </div>
+                  )}
+
+                  {canCheckout ? (
+                    <Link
+                      to="/dat-hang"
+                      className="mt-5 inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-jt-burgundy px-4 py-2.5 text-sm font-bold text-white transition-colors hover:bg-jt-navy"
+                    >
+                      Tiến hành đặt hàng COD
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      disabled
+                      className="mt-5 min-h-[44px] w-full cursor-not-allowed rounded-xl bg-jt-slate/25 px-4 py-2.5 text-sm font-semibold text-jt-slate"
+                    >
+                      Chưa thể đặt hàng
+                    </button>
+                  )}
+                </div>
+              </aside>
+            </div>
+          )}
+        </>
+      )}
     </div>
   )
 }

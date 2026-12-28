@@ -10,13 +10,15 @@ import {
   X,
 } from 'lucide-react'
 import {
+  CATEGORIES,
   NEEDS,
+  PRODUCTS,
   type CategoryId,
   type NeedId,
 } from '../data/products'
 import { buildCatalogGuide } from '../data/catalogGuides'
-import { ProductCard } from '../components/ProductCard'
 import { useCatalog } from '../hooks/useCatalog'
+import { ProductCard } from '../components/ProductCard'
 
 interface CatalogPageProps {
   mode: 'pc-parts' | 'laptop-accessories' | 'search'
@@ -90,8 +92,9 @@ function getPageNumbers(current: number, total: number): (number | 'ellipsis')[]
 }
 
 export function CatalogPage({ mode }: CatalogPageProps) {
+  const { snapshot: { products: apiProducts } } = useCatalog()
+  const catalogProducts = apiProducts.length > 0 ? apiProducts : PRODUCTS
   const [searchParams, setSearchParams] = useSearchParams()
-  const { snapshot: { products, categories } } = useCatalog()
 
   const initialCat = (searchParams.get('category') as CategoryId | null) ?? 'all'
   const initialNeed = (searchParams.get('need') as NeedId | null) ?? 'all'
@@ -148,20 +151,20 @@ export function CatalogPage({ mode }: CatalogPageProps) {
 
   const baseProducts = useMemo(() => {
     if (mode === 'pc-parts') {
-      return products.filter((p) => p.categoryGroup === 'pc-parts')
+      return catalogProducts.filter((p) => p.categoryGroup === 'pc-parts')
     }
     if (mode === 'laptop-accessories') {
       if (initialGroup === 'smart-devices') {
-        return products.filter((p) => p.categoryGroup === 'smart-devices')
+        return catalogProducts.filter((p) => p.categoryGroup === 'smart-devices')
       }
-      return products.filter(
+      return catalogProducts.filter(
         (p) =>
           p.categoryGroup === 'laptop-accessories' ||
           p.categoryGroup === 'smart-devices'
       )
     }
-    return products
-  }, [mode, initialGroup, products])
+    return catalogProducts
+  }, [catalogProducts, mode, initialGroup])
 
   const categoryScopedProducts = useMemo(() => {
     const kw = specKeyword.trim().toLowerCase()
@@ -386,7 +389,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
 
   const activeCategoryMeta =
     selectedCategory !== 'all'
-      ? categories.find((c) => c.id === selectedCategory)
+      ? CATEGORIES.find((c) => c.id === selectedCategory)
       : undefined
 
   const baseGroupTitle =

@@ -46,7 +46,7 @@ const SAVED_BUILDS_KEY = 'jatech-saved-builds-v1'
 export function BuildPcPage() {
   const { snapshot: { products } } = useCatalog()
   const [presets] = useState(() => [...BUILD_PRESETS, ...readOperations().presets])
-  const { addItem } = useCart()
+  const { notifyMessage } = useCart()
   const [selectedPurpose, setSelectedPurpose] = useState<'office-study' | 'gaming' | 'creator'>('gaming')
   const [selectedPresetId, setSelectedPresetId] = useState(BUILD_PRESETS[1].id)
   const [budgetTarget, setBudgetTarget] = useState<number>(25000000)
@@ -132,23 +132,7 @@ export function BuildPcPage() {
   function handleAddBuildToCart() {
     const partsList = Object.values(selectedParts).filter((p): p is BuildPart => Boolean(p))
     if (partsList.length === 0) return
-    addItem({
-      key: `custom-build-${Date.now()}`,
-      productId: 'custom-build',
-      name: `Bộ PC tự chọn (${partsList.length} linh kiện - Mẫu)`,
-      variantLabel: `Mục đích: ${
-        selectedPurpose === 'gaming'
-          ? 'PC Gaming'
-          : selectedPurpose === 'creator'
-            ? 'Sáng tạo nội dung'
-            : 'Học tập & Văn phòng'
-      }`,
-      price: totalPrice,
-      image: '/images/build-pc-showcase.jpg',
-      href: '/build-pc',
-      isCustomBuild: true,
-      buildSummary: partsList.map((p) => `${p.name} (${formatVnd(p.price)})`),
-    })
+    notifyMessage('Cấu hình Build PC chỉ phục vụ trải nghiệm demo, chưa hỗ trợ thêm vào giỏ hàng thực tế.', 'error')
   }
 
   const overBudget = totalPrice > budgetTarget

@@ -1,7 +1,8 @@
 import { Suspense, lazy, useEffect, useRef } from 'react'
 import { BrowserRouter, Routes, Route, useLocation, Navigate, Outlet } from 'react-router-dom'
-import { CartProvider } from './context/CartContext'
+import { AuthProvider } from './context/AuthContext'
 import { CatalogProvider } from './context/CatalogContext'
+import { CartProvider } from './context/CartContext'
 import { useCatalog } from './hooks/useCatalog'
 import { CatalogStatus } from './components/CatalogStatus'
 import { Header } from './components/Header'
@@ -19,8 +20,17 @@ const NewsPage = lazy(() => import('./pages/NewsPage').then((m) => ({ default: m
 const WarrantyPage = lazy(() => import('./pages/WarrantyPage').then((m) => ({ default: m.WarrantyPage })))
 const HomeServicePage = lazy(() => import('./pages/HomeServicePage').then((m) => ({ default: m.HomeServicePage })))
 const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })))
+const CheckoutPage = lazy(() => import('./pages/CheckoutPage').then((m) => ({ default: m.CheckoutPage })))
+const OrdersPage = lazy(() => import('./pages/OrdersPage').then((m) => ({ default: m.OrdersPage })))
+const OrderDetailPage = lazy(() => import('./pages/OrderDetailPage').then((m) => ({ default: m.OrderDetailPage })))
 const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })))
 const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })))
+
+/** Waits for the public staging catalog before resolving listing and detail routes. */
+function CatalogRoutes() {
+  const { status } = useCatalog()
+  return status === 'ready' ? <Outlet /> : <CatalogStatus />
+}
 
 function ScrollToTop() {
   const { pathname, search, hash } = useLocation()
@@ -80,12 +90,6 @@ function SupportRoute() {
   return <SupportPage />
 }
 
-/** Waits for real catalog data before resolving a product or listing route. */
-function CatalogRoutes() {
-  const { status } = useCatalog()
-  return status === 'ready' ? <Outlet /> : <CatalogStatus />
-}
-
 function AppShell() {
   const { pathname } = useLocation()
   const isHome = pathname === '/'
@@ -113,6 +117,9 @@ function AppShell() {
             <Route path="/tin-tuc" element={<NewsPage />} />
             <Route path="/build-pc" element={<BuildPcPage />} />
             <Route path="/gio-hang" element={<CartPage />} />
+            <Route path="/dat-hang" element={<CheckoutPage />} />
+            <Route path="/don-hang" element={<OrdersPage />} />
+            <Route path="/don-hang/:orderCode" element={<OrderDetailPage />} />
             <Route path="/dang-nhap" element={<AuthPage />} />
             <Route path="/bao-hanh" element={<WarrantyPage />} />
             <Route path="/dich-vu-tan-nha" element={<HomeServicePage />} />
@@ -131,17 +138,21 @@ function AppShell() {
 export function App() {
   return (
     <BrowserRouter>
-      <CartProvider>
-        <ScrollToTop />
-        <Routes>
-          <Route path="/admin/*" element={
-            <Suspense fallback={<p role="status" className="p-6">Đang tải trang quản trị…</p>}>
-              <AdminPage />
-            </Suspense>
-          } />
-          <Route path="*" element={<CatalogProvider><AppShell /></CatalogProvider>} />
-        </Routes>
-      </CartProvider>
+      <AuthProvider>
+        <CatalogProvider>
+          <CartProvider>
+            <ScrollToTop />
+            <Routes>
+              <Route path="/admin/*" element={
+                <Suspense fallback={<p role="status" className="p-6">Đang tải trang quản trị…</p>}>
+                  <AdminPage />
+                </Suspense>
+              } />
+              <Route path="*" element={<AppShell />} />
+            </Routes>
+          </CartProvider>
+        </CatalogProvider>
+      </AuthProvider>
     </BrowserRouter>
   )
 }

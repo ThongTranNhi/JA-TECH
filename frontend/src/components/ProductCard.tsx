@@ -12,22 +12,15 @@ interface ProductCardProps {
 }
 
 export function ProductCard({ product }: ProductCardProps) {
-  const { addItem } = useCart()
+  const { addProduct, pendingProductIds } = useCart()
   const [imgError, setImgError] = useState(false)
   const discount = calcDiscountPercent(product.price, product.originalPrice)
   const productUrl = `/san-pham/${product.slug}`
+  const isPending = Boolean(product.dbId && pendingProductIds.has(product.dbId))
+  const isOutOfStock = product.stockStatus === 'Hết hàng'
 
   function handleAdd() {
-    const defaultVariant = product.variants?.[0]
-    addItem({
-      key: defaultVariant ? `${product.id}::${defaultVariant.id}` : product.id,
-      productId: product.id,
-      name: product.name,
-      variantLabel: defaultVariant?.label,
-      price: product.price + (defaultVariant?.priceDelta ?? 0),
-      image: product.image,
-      href: productUrl,
-    })
+    void addProduct(product, 1)
   }
 
   const isCpu = product.category === 'cpu'
@@ -62,7 +55,7 @@ export function ProductCard({ product }: ProductCardProps) {
           </div>
         )}
 
-        {imgError || !product.image ? (
+        {imgError ? (
           <div className="flex h-full w-full items-center justify-center rounded-lg bg-jt-slate/10 text-xs font-medium text-jt-slate/70">
             {product.brand}
           </div>
@@ -79,7 +72,7 @@ export function ProductCard({ product }: ProductCardProps) {
       <div className="flex flex-1 flex-col p-3">
         <div className="flex items-center justify-between gap-2 text-xs text-jt-slate">
           <span className="truncate font-medium">
-            {product.brand} • {product.categoryName ?? getCategoryName(product.category)}
+            {product.brand} • {getCategoryName(product.category)}
           </span>
           <span className="inline-flex shrink-0 items-center gap-1 text-black tabular-nums">
             <Star className="h-3.5 w-3.5 fill-jt-terracotta text-jt-terracotta" aria-hidden="true" />
@@ -89,7 +82,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         <h3 className="mt-1.5 line-clamp-2 font-display text-sm font-bold leading-snug text-black sm:text-[15px]">
           <Link
-            to={productUrl}
+            to={`/san-pham/${product.id}`}
             className="transition-colors hover:text-black focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
           >
             {product.name}
@@ -138,10 +131,11 @@ export function ProductCard({ product }: ProductCardProps) {
             </Link>
             <button
               type="button"
+              disabled={isPending || isOutOfStock}
               onClick={handleAdd}
-              className="inline-flex min-h-[36px] items-center justify-center rounded-lg bg-jt-navy px-2.5 text-[11px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-jt-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
+              className="inline-flex min-h-[36px] items-center justify-center rounded-lg bg-jt-navy px-2.5 text-[11px] font-semibold whitespace-nowrap text-white transition-colors hover:bg-jt-terracotta disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-burgundy"
             >
-              Thêm vào giỏ
+              {isPending ? 'Đang thêm...' : isOutOfStock ? 'Hết hàng' : 'Thêm vào giỏ'}
             </button>
           </div>
         </div>

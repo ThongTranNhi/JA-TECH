@@ -10,11 +10,15 @@ import {
   Info,
   ChevronDown,
   ChevronRight,
+  LogOut,
+  Package,
 } from 'lucide-react'
-import { useCatalog } from '../hooks/useCatalog'
+import { PRODUCTS, getCategoryName } from '../data/products'
 import { CATEGORY_MENU } from '../data/categoryMenu'
 import { formatVnd } from '../utils/format'
+import { useAuth } from '../hooks/useAuth'
 import { useCart } from '../hooks/useCart'
+import { useCatalog } from '../hooks/useCatalog'
 import { usePrefersReducedMotion, useScrollState } from '../hooks/useMotion'
 
 interface MegaMenuData {
@@ -105,8 +109,10 @@ const NAV_ITEMS: Array<{ label: string; to: string; hot?: boolean }> = [
 ]
 
 export function Header() {
-  const { snapshot: { products }, status } = useCatalog()
+  const { status: authStatus, user, logout } = useAuth()
   const { totalCount } = useCart()
+  const { snapshot: { products: apiProducts } } = useCatalog()
+  const searchableProducts = apiProducts.length > 0 ? apiProducts : PRODUCTS
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
   const reducedMotion = usePrefersReducedMotion()
@@ -128,12 +134,12 @@ export function Header() {
 
   const trimmed = query.trim().toLowerCase()
   const suggestions = trimmed
-    ? products.filter(
+    ? searchableProducts.filter(
         (p) =>
           p.name.toLowerCase().includes(trimmed) ||
           p.brand.toLowerCase().includes(trimmed) ||
           p.shortSpec.toLowerCase().includes(trimmed) ||
-          p.categoryName?.toLowerCase().includes(trimmed)
+          getCategoryName(p.category).toLowerCase().includes(trimmed)
       ).slice(0, 6)
     : []
 
@@ -289,33 +295,65 @@ export function Header() {
               </button>
               {accountOpen && (
                 <div className="absolute right-0 top-full z-50 mt-2 w-72 border border-jt-slate/25 bg-white p-4 text-black shadow-md">
-                  <div className="flex items-start gap-2.5">
-                    <Info className="mt-0.5 h-4 w-4 shrink-0 text-black" aria-hidden="true" />
-                    <div className="text-xs leading-relaxed text-jt-slate">
-                      <p className="font-semibold text-black">Tài khoản JATech</p>
-                      <p className="mt-1">Đăng nhập để xem các tiện ích tài khoản.</p>
+                  {authStatus === 'loading' ? (
+                    <p className="text-xs text-jt-slate">Đang kiểm tra phiên đăng nhập...</p>
+                  ) : authStatus === 'authenticated' && user ? (
+                    <div>
+                      <p className="truncate text-sm font-bold text-black">{user.fullName}</p>
+                      <p className="truncate text-xs text-jt-slate">{user.email}</p>
+                      <div className="mt-3 space-y-1.5 border-t border-jt-slate/15 pt-2.5 text-xs font-semibold">
+                        <Link
+                          to="/don-hang"
+                          onClick={() => setAccountOpen(false)}
+                          className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-black hover:bg-jt-sand/20"
+                        >
+                          <Package className="h-3.5 w-3.5" aria-hidden="true" />
+                          Đơn hàng của tôi
+                        </Link>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setAccountOpen(false)
+                            void logout()
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-jt-burgundy hover:bg-jt-sand/20"
+                        >
+                          <LogOut className="h-3.5 w-3.5" aria-hidden="true" />
+                          Đăng xuất
+                        </button>
+                      </div>
                     </div>
-                  </div>
-                  <div className="mt-3 flex items-center justify-between border-t border-jt-slate/10 pt-2.5 text-xs font-semibold">
-                    <div className="flex items-center gap-1.5">
-                      <Link
-                        to="/dang-nhap?mode=login"
-                        onClick={() => setAccountOpen(false)}
-                        className="text-jt-burgundy hover:text-jt-navy hover:underline"
-                      >
-                        Đăng nhập
-                      </Link>
-                      <span className="text-jt-slate/40" aria-hidden="true">/</span>
-                      <Link
-                        to="/dang-nhap?mode=register"
-                        onClick={() => setAccountOpen(false)}
-                        className="text-jt-navy hover:text-jt-burgundy hover:underline"
-                      >
-                        Đăng ký
-                      </Link>
-                    </div>
-                    <Link to="/build-pc" onClick={() => setAccountOpen(false)} className="text-black hover:text-jt-burgundy">Build PC</Link>
-                  </div>
+                  ) : (
+                    <>
+                      <div className="flex items-start gap-2.5">
+                        <Info className="mt-0.5 h-4 w-4 shrink-0 text-black" aria-hidden="true" />
+                        <div className="text-xs leading-relaxed text-jt-slate">
+                          <p className="font-semibold text-black">Tài khoản JATech</p>
+                          <p className="mt-1">Đăng nhập để đồng bộ giỏ hàng, đặt COD và theo dõi đơn hàng.</p>
+                        </div>
+                      </div>
+                      <div className="mt-3 flex items-center justify-between border-t border-jt-slate/10 pt-2.5 text-xs font-semibold">
+                        <div className="flex items-center gap-1.5">
+                          <Link
+                            to="/dang-nhap?mode=login"
+                            onClick={() => setAccountOpen(false)}
+                            className="text-jt-burgundy hover:text-jt-navy hover:underline"
+                          >
+                            Đăng nhập
+                          </Link>
+                          <span className="text-jt-slate/40" aria-hidden="true">/</span>
+                          <Link
+                            to="/dang-nhap?mode=register"
+                            onClick={() => setAccountOpen(false)}
+                            className="text-jt-navy hover:text-jt-burgundy hover:underline"
+                          >
+                            Đăng ký
+                          </Link>
+                        </div>
+                        <Link to="/build-pc" onClick={() => setAccountOpen(false)} className="text-black hover:text-jt-burgundy">Build PC</Link>
+                      </div>
+                    </>
+                  )}
                 </div>
               )}
             </div>
@@ -623,13 +661,13 @@ export function Header() {
                     {suggestions.map((item) => (
                       <li key={item.id}>
                         <Link
-                          to={`/san-pham/${item.slug}`}
+                          to={`/san-pham/${item.id}`}
                           onClick={() => setSearchOpen(false)}
                           className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-jt-sand/15"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <img
-                              src={item.image || undefined}
+                              src={item.image}
                               alt=""
                               className="h-10 w-10 shrink-0 bg-white object-contain p-0.5"
                             />
@@ -638,7 +676,7 @@ export function Header() {
                                 {item.name}
                               </p>
                               <p className="truncate text-xs text-jt-slate">
-                                {item.categoryName} • {item.shortSpec}
+                                {getCategoryName(item.category)} • {item.shortSpec}
                               </p>
                             </div>
                           </div>
@@ -660,8 +698,8 @@ export function Header() {
                     </li>
                   </ul>
                 ) : (
-                  <p className="px-4 py-3 text-center text-sm text-jt-slate" role="status">
-                    {status === 'loading' ? 'Đang tải sản phẩm…' : status === 'error' ? 'Chưa tải được sản phẩm.' : `Không tìm thấy sản phẩm khớp với “${query.trim()}”.`}
+                  <p className="px-4 py-3 text-center text-sm text-jt-slate">
+                    Không tìm thấy sản phẩm mẫu khớp với “{query.trim()}”.
                   </p>
                 )}
               </div>
