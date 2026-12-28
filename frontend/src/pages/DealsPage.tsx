@@ -1,10 +1,11 @@
 import { Link } from 'react-router-dom'
 import { Tag, Info } from 'lucide-react'
-import { PRODUCTS } from '../data/products'
 import { ProductCard } from '../components/ProductCard'
+import { useCatalog } from '../hooks/useCatalog'
 
 export function DealsPage() {
-  const dealProducts = PRODUCTS.filter(
+  const { snapshot: { products } } = useCatalog()
+  const dealProducts = products.filter(
     (p) => p.originalPrice && p.originalPrice > p.price
   )
 

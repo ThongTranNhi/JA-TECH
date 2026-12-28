@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowRight, ArrowUp, ChevronLeft, ChevronRight, Flame } from 'lucide-react'
-import { PRODUCTS } from '../data/products'
+import { CatalogStatus } from '../components/CatalogStatus'
 import { ProductCard } from '../components/ProductCard'
 import { ScrollReveal } from '../components/ScrollReveal'
 import { useScrollState } from '../hooks/useMotion'
+import { useCatalog } from '../hooks/useCatalog'
 import { calcDiscountPercent, formatVnd } from '../utils/format'
 
 const SHOP_ENTRIES = [
@@ -55,6 +56,7 @@ const NEED_GROUPS = [
 
 export function HomePage() {
   const [activeTab, setActiveTab] = useState<'bestseller' | 'new' | 'deal'>('bestseller')
+  const { snapshot: { products }, status } = useCatalog()
   const { pastHero } = useScrollState(24)
 
   const heroFrameRef = useRef<HTMLElement>(null)
@@ -65,17 +67,9 @@ export function HomePage() {
   const dealsCarouselRef = useRef<HTMLDivElement>(null)
   const carouselRef = useRef<HTMLDivElement>(null)
 
-  const displayedProducts = PRODUCTS.filter((p) => p.tags.includes(activeTab)).slice(0, 12)
+  const displayedProducts = products.filter((p) => p.tags.includes(activeTab)).slice(0, 12)
 
-  const dealProducts = Array.from(
-    new Map(
-      PRODUCTS.filter(
-        (p) => p.originalPrice !== undefined && p.originalPrice > p.price,
-      ).map((p) => [p.id, p]),
-    ).values(),
-  ).slice(0, 10)
-
-  const getDealThumb = (deal: (typeof PRODUCTS)[number]) => deal.image
+  const dealProducts = products.filter((p) => p.originalPrice !== undefined && p.originalPrice > p.price).slice(0, 10)
 
   const scrollDeals = (direction: 'left' | 'right') => {
     const el = dealsCarouselRef.current
@@ -268,7 +262,7 @@ export function HomePage() {
               Khám phá danh mục
             </h2>
             <Link
-              to="/linh-kien-pc"
+              to="/tim-kiem"
               className="text-xs font-semibold text-black hover:text-black hover:underline sm:text-sm"
             >
               Xem tất cả sản phẩm
@@ -360,12 +354,11 @@ export function HomePage() {
                         deal.originalPrice && deal.originalPrice > deal.price
                           ? deal.originalPrice - deal.price
                           : 0
-                      const thumb = getDealThumb(deal)
 
                       return (
                         <Link
                           key={deal.id}
-                          to={`/san-pham/${deal.id}`}
+                          to={`/san-pham/${deal.slug}`}
                           className="group flex w-[62%] shrink-0 snap-start flex-col justify-between rounded-xl border border-jt-sand bg-jt-sand-pastel p-3.5 shadow-xs transition-colors duration-[180ms] hover:border-jt-terracotta focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-jt-navy motion-reduce:transition-none sm:w-[235px] lg:w-[232px] xl:w-[242px]"
                         >
                           <div>
@@ -376,7 +369,7 @@ export function HomePage() {
                                 </span>
                               )}
                               <img
-                                src={thumb}
+                                src={deal.image || undefined}
                                 alt={deal.name}
                                 loading="lazy"
                                 className="h-full w-full object-contain transition-transform duration-[180ms] group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
@@ -547,6 +540,10 @@ export function HomePage() {
               </div>
             </div>
 
+            <CatalogStatus />
+            {status === 'ready' && displayedProducts.length === 0 && (
+              <p className="py-6 text-center text-sm text-jt-slate">Chưa có sản phẩm trong nhóm này.</p>
+            )}
             <div
               ref={carouselRef}
               className="mt-6 flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3"

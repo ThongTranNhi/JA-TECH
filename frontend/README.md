@@ -19,9 +19,14 @@ Yêu cầu Node.js (khuyến nghị bản LTS trở lên) và `npm`.
 # 1. Cài đặt dependencies
 npm install
 
-# 2. Chạy server phát triển (mặc định http://localhost:5173)
+# 2. Tạo .env.local từ .env.example để dùng API staging
+# 3. Chạy server phát triển (mặc định http://localhost:5173)
 npm run dev
 ```
+
+Catalog đọc danh mục, thương hiệu, giá, tồn kho và URL ảnh từ API. Vite chuyển tiếp `/api/v1` đến `JA_TECH_API_PROXY_TARGET` khi chạy dev hoặc preview. Dùng `/tim-kiem` để duyệt toàn bộ catalog. Dữ liệu minh họa về nhu cầu, đánh giá và thông số chưa có trên API vẫn hỗ trợ giao diện demo.
+
+Trên Vercel, đặt Root Directory là `frontend` và dùng `VITE_API_BASE_URL=/api/v1` hoặc để trống để lấy mặc định. `vercel.json` chuyển tiếp ba endpoint catalog tới Render staging và giữ đường dẫn trực tiếp tới các trang sản phẩm.
 
 ## Các lệnh kiểm tra và build
 

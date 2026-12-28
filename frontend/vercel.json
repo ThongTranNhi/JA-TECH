@@ -1,6 +1,18 @@
 {
   "rewrites": [
     {
+      "source": "/api/v1/categories",
+      "destination": "https://ja-tech-backend-staging.onrender.com/api/v1/categories"
+    },
+    {
+      "source": "/api/v1/brands",
+      "destination": "https://ja-tech-backend-staging.onrender.com/api/v1/brands"
+    },
+    {
+      "source": "/api/v1/products",
+      "destination": "https://ja-tech-backend-staging.onrender.com/api/v1/products"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

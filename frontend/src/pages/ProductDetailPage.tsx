@@ -9,14 +9,15 @@ import {
   Minus,
   Plus,
 } from 'lucide-react'
-import { getProductById, getCategoryName, PRODUCTS } from '../data/products'
 import { calcDiscountPercent, formatVnd } from '../utils/format'
 import { useCart } from '../hooks/useCart'
+import { useCatalog } from '../hooks/useCatalog'
 import { ProductCard } from '../components/ProductCard'
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const product = id ? getProductById(id) : undefined
+  const { snapshot: { products, categories } } = useCatalog()
+  const product = products.find((item) => item.slug === id) ?? products.find((item) => item.id === id)
   const { addItem } = useCart()
 
   const [selectedVariantId, setSelectedVariantId] = useState<string>('')
@@ -54,8 +55,9 @@ export function ProductDetailPage() {
   const activeVariant = product.variants?.find((v) => v.id === selectedVariantId)
   const finalPrice = product.price + (activeVariant?.priceDelta ?? 0)
   const discount = calcDiscountPercent(finalPrice, product.originalPrice)
+  const category = categories.find((entry) => entry.id === product.category)
 
-  const related = PRODUCTS.filter(
+  const related = products.filter(
     (p) => p.id !== product.id && (p.category === product.category || p.categoryGroup === product.categoryGroup)
   ).slice(0, 4)
 
@@ -69,7 +71,7 @@ export function ProductDetailPage() {
         variantLabel: activeVariant?.label,
         price: finalPrice,
         image: product.image,
-        href: `/san-pham/${product.id}`,
+        href: `/san-pham/${product.slug}`,
       },
       quantity
     )
@@ -83,10 +85,10 @@ export function ProductDetailPage() {
         </Link>
         <span className="mx-2">/</span>
         <Link
-          to={product.categoryGroup === 'pc-parts' ? '/linh-kien-pc' : '/laptop-phu-kien'}
+          to={category?.route ?? '/tim-kiem'}
           className="hover:text-black"
         >
-          {getCategoryName(product.category)}
+          {product.categoryName}
         </Link>
         <span className="mx-2">/</span>
         <span className="font-medium text-black">{product.name}</span>
@@ -97,7 +99,7 @@ export function ProductDetailPage() {
         <div className="lg:col-span-6">
           <div className="overflow-hidden rounded-2xl border border-jt-slate/25 bg-white">
             <img
-              src={product.image}
+              src={product.imageLarge || product.image || undefined}
               alt={product.name}
               className="aspect-[4/3] w-full object-cover"
             />
@@ -108,7 +110,7 @@ export function ProductDetailPage() {
           <div className="rounded-2xl border border-jt-slate/25 bg-white p-6">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="rounded-full bg-jt-slate/10 px-3 py-1 font-semibold text-black">
-                {product.brand} • {getCategoryName(product.category)}
+                {product.brand} • {product.categoryName}
               </span>
               <span className="inline-flex items-center gap-1 font-medium text-black tabular-nums">
                 <Star className="h-4 w-4 fill-jt-terracotta text-jt-terracotta" aria-hidden="true" />
