@@ -169,7 +169,7 @@ export function HomePage() {
   }
 
   return (
-    <div className="bg-white">
+    <div className="overflow-x-clip bg-white">
       {/* 1. HERO TRUNG TÂM THEO BẢNG MÀU JATECH */}
       <section
         ref={heroFrameRef}
@@ -254,7 +254,7 @@ export function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-6 flex gap-3 overflow-x-auto pb-2 lg:justify-between">
+          <div className="mt-6 flex gap-2.5 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden lg:justify-between">
             {SHOP_ENTRIES.map((entry) => (
               <Link
                 key={entry.label}
@@ -266,9 +266,9 @@ export function HomePage() {
                       : undefined
                 }
                 to={entry.to}
-                className="group flex w-20 shrink-0 flex-col items-center gap-2 text-center lg:w-auto lg:flex-1"
+                className="group flex w-[72px] shrink-0 flex-col items-center gap-2 text-center lg:w-auto lg:min-w-0 lg:flex-1"
               >
-                <span className={`flex h-16 w-16 items-center justify-center overflow-hidden rounded-xl border border-jt-slate/15 p-1.5 transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none sm:h-[72px] sm:w-[72px] ${entry.tileBg}`}>
+                <span className={`flex h-14 w-14 items-center justify-center overflow-hidden rounded-xl border border-jt-slate/15 p-1.5 transition-transform duration-200 group-hover:-translate-y-0.5 motion-reduce:transition-none xl:h-[68px] xl:w-[68px] ${entry.tileBg}`}>
                   <img
                     src={entry.img}
                     alt={entry.label}
@@ -314,12 +314,12 @@ export function HomePage() {
               </div>
 
               {/* Hàng carousel 6 thẻ sản phẩm Laptop nền trắng */}
-              <div className="relative px-1">
+              <div className="relative px-1 md:px-12">
                 <button
                   type="button"
                   onClick={() => scrollDeals('left')}
                   aria-label="Xem ưu đãi trước"
-                  className="hidden md:flex absolute -left-3 top-1/2 z-10 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-jt-slate/20 bg-white text-black shadow-md transition-colors hover:bg-jt-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+                  className="hidden md:flex absolute left-0 top-1/2 z-10 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-jt-slate/20 bg-white text-black shadow-md transition-colors hover:bg-jt-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
                 >
                   <ChevronLeft className="h-5 w-5" aria-hidden="true" />
                 </button>
@@ -388,7 +388,7 @@ export function HomePage() {
                   type="button"
                   onClick={() => scrollDeals('right')}
                   aria-label="Xem thêm ưu đãi"
-                  className="hidden md:flex absolute -right-2 top-1/2 z-10 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-jt-slate/20 bg-white text-black shadow-md transition-colors hover:bg-jt-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
+                  className="hidden md:flex absolute right-0 top-1/2 z-10 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-jt-slate/20 bg-white text-black shadow-md transition-colors hover:bg-jt-sand focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none"
                 >
                   <ChevronRight className="h-5 w-5" aria-hidden="true" />
                 </button>

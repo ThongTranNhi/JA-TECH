@@ -20,6 +20,9 @@ export function Footer() {
               Hệ thống linh kiện PC, laptop, màn hình và thiết bị thông minh dành cho
               sinh viên, văn phòng, kỹ thuật IT và người dùng tự Build PC.
             </p>
+            <Link to="/gioi-thieu" className="mt-3 inline-block text-sm font-semibold text-white underline underline-offset-4">
+              Về JATech
+            </Link>
             <div className="mt-4 flex flex-wrap items-center gap-2 text-xs font-semibold">
               <Link
                 to="/dang-nhap?mode=login"

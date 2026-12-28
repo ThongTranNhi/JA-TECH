@@ -101,6 +101,7 @@ const NAV_ITEMS: Array<{ label: string; to: string; hot?: boolean }> = [
   { label: 'Tra cứu bảo hành', to: '/bao-hanh#tra-cuu' },
   { label: 'Dịch vụ tận nhà', to: '/dich-vu-tan-nha' },
   { label: 'Build PC', to: '/build-pc' },
+  { label: 'Về JATech', to: '/gioi-thieu' },
 ]
 
 export function Header() {

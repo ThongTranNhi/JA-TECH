@@ -109,7 +109,7 @@ const DOCX_IMAGES: Record<string, GuideImage[]> = {
       caption: 'Tai nghe Over-ear, On-ear và In-ear đáp ứng đa dạng nhu cầu gaming, họp online và giải trí',
     },
     {
-      src: '/images/products/brands/logitech/03-logitech-tai-nghe-gaming-kh-ng-d-y-logitech-astro-a20-x-g.jpg',
+      src: '/images/products/brands/logitech/248-tai-nghe-gaming-khong-day-logitech-astro-a20-x.jpg',
       alt: 'Tai nghe gaming không dây độ trễ thấp',
       caption: 'Ưu tiên kết nối 2.4GHz/có dây cho game thủ và micro khử ồn cho giao tiếp rõ ràng',
     },

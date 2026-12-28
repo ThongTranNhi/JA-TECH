@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
+import { activeCampaigns } from '../data/adminOperations'
 import {
   ArrowRight,
   Calendar,
@@ -35,6 +36,7 @@ function getBadgeClasses(badge: PromotionItem['badge']): string {
 }
 
 export function DealsPage() {
+  const [promotions] = useState(() => [...activeCampaigns(), ...PROMOTIONS])
   const [searchParams, setSearchParams] = useSearchParams()
   const gridTopRef = useRef<HTMLDivElement>(null)
 
@@ -51,8 +53,8 @@ export function DealsPage() {
 
   const activePromotionId = searchParams.get('promotion')
   const activePromotion = useMemo(
-    () => PROMOTIONS.find((item) => item.id === activePromotionId) ?? null,
-    [activePromotionId]
+    () => promotions.find((item) => item.id === activePromotionId) ?? null,
+    [activePromotionId, promotions]
   )
 
   useEffect(() => {
@@ -70,7 +72,7 @@ export function DealsPage() {
 
   const groupCounts = useMemo(() => {
     const counts: Record<PromotionGroupId, number> = {
-      all: PROMOTIONS.length,
+      all: promotions.length,
       laptop: 0,
       'pc-gaming': 0,
       monitor: 0,
@@ -78,15 +80,15 @@ export function DealsPage() {
       gear: 0,
       smart: 0,
     }
-    for (const promo of PROMOTIONS) {
+    for (const promo of promotions) {
       counts[promo.group] += 1
     }
     return counts
-  }, [])
+  }, [promotions])
 
   const filteredPromotions = useMemo(() => {
     const query = searchQuery.trim().toLowerCase()
-    return PROMOTIONS.filter((promo) => {
+    return promotions.filter((promo) => {
       if (selectedGroup !== 'all' && promo.group !== selectedGroup) {
         return false
       }
@@ -99,7 +101,7 @@ export function DealsPage() {
         promo.badge.toLowerCase().includes(query)
       )
     })
-  }, [selectedGroup, searchQuery])
+  }, [selectedGroup, searchQuery, promotions])
 
   const totalPages = Math.max(1, Math.ceil(filteredPromotions.length / ITEMS_PER_PAGE))
   const safePage = Math.min(currentPage, totalPages)
@@ -191,7 +193,7 @@ export function DealsPage() {
                 Chương trình khuyến mãi JATech
               </h1>
               <p className="mt-1 text-sm text-jt-slate">
-                Tổng hợp {PROMOTIONS.length} chương trình ưu đãi cho Laptop, PC Gaming, Màn hình,
+                Tổng hợp {promotions.length} chương trình ưu đãi cho Laptop, PC Gaming, Màn hình,
                 Linh kiện PC, Gaming Gear và Thiết bị thông minh.
               </p>
             </div>

@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { readOperations, warrantyStages } from '../data/adminOperations'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -84,9 +85,18 @@ export function WarrantyPage() {
 
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setFeedback(
-      'Bản demo chưa kết nối dữ liệu bảo hành thật. Thông tin bạn nhập chưa được gửi hoặc tra cứu.',
-    )
+    const code = serial.trim().toUpperCase()
+    const order = orderCode.trim().toUpperCase()
+    const contact = phone.trim().replace(/[\s.-]/g, '')
+    const ticket = readOperations().tickets.find((entry) => mode === 'serial'
+      ? Boolean(code) && (entry.serial.toUpperCase() === code || entry.id === code)
+      : Boolean(order && contact) && entry.orderId.toUpperCase() === order && entry.phone === contact)
+    if (!ticket) {
+      setFeedback('Không tìm thấy phiếu demo trên trình duyệt này. Hãy kiểm tra thông tin tra cứu.')
+      return
+    }
+    const stage = warrantyStages[ticket.timeline.at(-1)?.stage ?? 0]
+    setFeedback(`${ticket.id} · ${ticket.device} · ${stage}${ticket.due ? ` · Hẹn trả ${ticket.due.split('-').reverse().join('/')}` : ''}`)
   }
 
   const switchMode = (nextMode: LookupMode) => {
@@ -248,7 +258,7 @@ export function WarrantyPage() {
               ) : (
                 <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-jt-slate">
                   <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  Bản demo chưa kết nối dữ liệu bảo hành thật; biểu mẫu không gửi thông tin lên hệ thống.
+                  Tra cứu phiếu demo đã tạo từ admin trên cùng trình duyệt.
                 </p>
               )}
             </div>

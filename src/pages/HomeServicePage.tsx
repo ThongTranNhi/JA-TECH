@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from 'react'
+import { operationId, saveOperations, type Appointment } from '../data/adminOperations'
 import { Link } from 'react-router-dom'
 import {
   ArrowRight,
@@ -84,7 +85,27 @@ export function HomeServicePage() {
 
   const submitRequest = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    setNotice('Bản demo chưa kết nối hệ thống nhận lịch. Yêu cầu chưa được gửi và lịch chưa được đặt.')
+    const form = new FormData(event.currentTarget)
+    const get = (key: string) => String(form.get(key) ?? '').trim()
+    const name = get('name')
+    const phone = get('phone')
+    const device = get('device')
+    const location = get('location')
+    const description = get('description')
+    const category = SERVICE_OPTIONS.find(({ id }) => id === get('category'))?.title
+    if (!name || !phone || !device || !location || !description || !category) {
+      setNotice('Vui lòng điền đủ thông tin yêu cầu.')
+      return
+    }
+    const entry: Appointment = { id: operationId('DV'), name, phone, device, category, location, description, date: '', status: 0 }
+    try {
+      saveOperations((current) => ({ ...current, appointments: [entry, ...current.appointments] }))
+      event.currentTarget.reset()
+      setSelectedService('')
+      setNotice(`Đã lưu yêu cầu demo ${entry.id} trên trình duyệt này. Lịch đang chờ xác nhận trong admin.`)
+    } catch {
+      setNotice('Không lưu được yêu cầu demo trên trình duyệt này.')
+    }
   }
 
   return (
@@ -368,7 +389,7 @@ export function HomeServicePage() {
               <p className="mt-4 text-sm leading-6 text-jt-sand/80">Chia sẻ nhu cầu để đội ngũ có đủ thông tin trao đổi về phạm vi và lịch hỗ trợ.</p>
               <div className="mt-6 flex items-start gap-3 rounded-xl border border-jt-sand/20 bg-jt-sand/10 p-4 text-sm leading-6 text-jt-sand">
                 <CircleHelp className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
-                <p>Biểu mẫu đang là bản xem trước giao diện. Chưa gửi dữ liệu hoặc tạo lịch hẹn thật.</p>
+                <p>Biểu mẫu lưu yêu cầu mẫu trên trình duyệt này để xem trong admin. Hãy dùng thông tin liên hệ mẫu.</p>
               </div>
             </div>
 

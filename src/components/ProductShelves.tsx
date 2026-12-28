@@ -187,13 +187,13 @@ function ProductShelfRow({ shelf }: { shelf: ShelfConfig }) {
       </div>
 
       {/* Horizontal product carousel with left/right arrow buttons */}
-      <div className="relative mt-4">
+      <div className="relative mt-4 md:px-12">
         <button
           type="button"
           onClick={() => handleSlide(-1)}
           disabled={!canScroll}
           aria-label={`Xem sản phẩm trước trong ${shelf.title}`}
-          className="absolute -left-2.5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-jt-slate/30 bg-white text-black shadow-md transition-all hover:border-jt-burgundy hover:bg-jt-burgundy hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+          className="hidden md:flex absolute left-0 top-1/2 z-20 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-jt-slate/30 bg-white text-black shadow-md transition-all hover:border-jt-burgundy hover:bg-jt-burgundy hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
         >
           <ChevronLeft className="h-5 w-5" aria-hidden="true" />
         </button>
@@ -289,7 +289,7 @@ function ProductShelfRow({ shelf }: { shelf: ShelfConfig }) {
           onClick={() => handleSlide(1)}
           disabled={!canScroll}
           aria-label={`Xem sản phẩm tiếp theo trong ${shelf.title}`}
-          className="absolute -right-2.5 top-1/2 z-20 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-jt-slate/30 bg-white text-black shadow-md transition-all hover:border-jt-burgundy hover:bg-jt-burgundy hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
+          className="hidden md:flex absolute right-0 top-1/2 z-20 h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full border border-jt-slate/30 bg-white text-black shadow-md transition-all hover:border-jt-burgundy hover:bg-jt-burgundy hover:text-white disabled:cursor-not-allowed disabled:opacity-35"
         >
           <ChevronRight className="h-5 w-5" aria-hidden="true" />
         </button>

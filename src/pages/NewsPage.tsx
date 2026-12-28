@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { readOperations } from '../data/adminOperations'
 import {
   ArrowUpRight,
   Clock,
@@ -235,6 +236,7 @@ function extractExcerptAndImage(
 }
 
 export function NewsPage() {
+  const [localArticles] = useState(() => readOperations().articles.filter(({ published }) => published))
   const [rssArticles, setRssArticles] = useState<NewspaperArticle[]>([])
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState(false)
@@ -461,6 +463,18 @@ export function NewsPage() {
             </button>
           </div>
         </header>
+
+        {localArticles.some(({ title, body }) => `${title} ${body}`.toLowerCase().includes(searchQuery.trim().toLowerCase())) && (
+          <section aria-labelledby="jatech-news" className="mt-6 border-y border-jt-slate/25 py-5">
+            <h2 id="jatech-news" className="font-display text-xl font-extrabold">Bài viết JATech</h2>
+            {localArticles.filter(({ title, body }) => `${title} ${body}`.toLowerCase().includes(searchQuery.trim().toLowerCase())).map(({ id, title, body }) => (
+              <details key={id} className="border-b border-jt-slate/15 py-3 last:border-b-0">
+                <summary className="cursor-pointer font-semibold text-jt-navy">{title}</summary>
+                <p className="mt-3 max-w-3xl whitespace-pre-wrap leading-relaxed [overflow-wrap:anywhere]">{body}</p>
+              </details>
+            ))}
+          </section>
+        )}
 
         {/* Newspaper Section Tabs (Tuổi Trẻ / 24h style) */}
         <div

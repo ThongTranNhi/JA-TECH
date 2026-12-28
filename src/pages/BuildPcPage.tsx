@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react'
+import { readOperations } from '../data/adminOperations'
 import { Link } from 'react-router-dom'
 import {
   AlertTriangle,
@@ -43,8 +44,10 @@ interface SavedBuild {
 const SAVED_BUILDS_KEY = 'jatech-saved-builds-v1'
 
 export function BuildPcPage() {
+  const [presets] = useState(() => [...BUILD_PRESETS, ...readOperations().presets])
   const { addItem } = useCart()
   const [selectedPurpose, setSelectedPurpose] = useState<'office-study' | 'gaming' | 'creator'>('gaming')
+  const [selectedPresetId, setSelectedPresetId] = useState(BUILD_PRESETS[1].id)
   const [budgetTarget, setBudgetTarget] = useState<number>(25000000)
   const [selectedIds, setSelectedIds] = useState<Partial<Record<BuildSlotId, string>>>(() => {
     return BUILD_PRESETS[1].parts
@@ -89,14 +92,16 @@ export function BuildPcPage() {
   )
 
   function applyPreset(presetId: string) {
-    const preset = BUILD_PRESETS.find((p) => p.id === presetId)
+    const preset = presets.find((p) => p.id === presetId)
     if (!preset) return
     setSelectedPurpose(preset.purpose)
+    setSelectedPresetId(preset.id)
     setSelectedIds(preset.parts)
     setSavedMessage('')
   }
 
   function handleSelectPart(slot: BuildSlotId, partId: string) {
+    setSelectedPresetId('')
     setSelectedIds((prev) => ({
       ...prev,
       [slot]: partId || undefined,
@@ -105,6 +110,7 @@ export function BuildPcPage() {
   }
 
   function handleReset() {
+    setSelectedPresetId('')
     setSelectedIds({})
     setSavedMessage('')
   }
@@ -197,8 +203,8 @@ export function BuildPcPage() {
           </div>
 
           <div className="mt-4 grid gap-3 md:grid-cols-3">
-            {BUILD_PRESETS.map((preset) => {
-              const active = selectedPurpose === preset.purpose
+            {presets.map((preset) => {
+              const active = selectedPresetId === preset.id
               const presetImage = PRODUCTS.find((product) => product.category === 'pc-gaming' && product.needs.includes(preset.purpose))?.image
               const PurposeIcon = preset.purpose === 'gaming' ? Gamepad2 : preset.purpose === 'creator' ? Palette : BriefcaseBusiness
               return (

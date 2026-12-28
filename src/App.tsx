@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect } from 'react'
+import { Suspense, lazy, useEffect, useRef } from 'react'
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom'
 import { CartProvider } from './context/CartContext'
 import { Header } from './components/Header'
@@ -16,11 +16,16 @@ const NewsPage = lazy(() => import('./pages/NewsPage').then((m) => ({ default: m
 const WarrantyPage = lazy(() => import('./pages/WarrantyPage').then((m) => ({ default: m.WarrantyPage })))
 const HomeServicePage = lazy(() => import('./pages/HomeServicePage').then((m) => ({ default: m.HomeServicePage })))
 const AuthPage = lazy(() => import('./pages/AuthPage').then((m) => ({ default: m.AuthPage })))
+const AboutPage = lazy(() => import('./pages/AboutPage').then((m) => ({ default: m.AboutPage })))
+const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default: m.AdminPage })))
 
 function ScrollToTop() {
   const { pathname, search, hash } = useLocation()
+  const previousPath = useRef('')
 
   useEffect(() => {
+    const samePage = previousPath.current === pathname
+    previousPath.current = pathname
     if (hash) {
       const target = document.getElementById(hash.slice(1))
       if (target) {
@@ -28,6 +33,7 @@ function ScrollToTop() {
         return
       }
     }
+    if (samePage && pathname.startsWith('/admin/') && !hash) return
     window.scrollTo({ top: 0, behavior: 'auto' })
   }, [pathname, search, hash])
 
@@ -100,6 +106,7 @@ function AppShell() {
             <Route path="/bao-hanh" element={<WarrantyPage />} />
             <Route path="/dich-vu-tan-nha" element={<HomeServicePage />} />
             <Route path="/ho-tro" element={<SupportRoute />} />
+            <Route path="/gioi-thieu" element={<AboutPage />} />
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
         </Suspense>
@@ -115,7 +122,14 @@ export function App() {
     <BrowserRouter>
       <CartProvider>
         <ScrollToTop />
-        <AppShell />
+        <Routes>
+          <Route path="/admin/*" element={
+            <Suspense fallback={<p role="status" className="p-6">Đang tải trang quản trị…</p>}>
+              <AdminPage />
+            </Suspense>
+          } />
+          <Route path="*" element={<AppShell />} />
+        </Routes>
       </CartProvider>
     </BrowserRouter>
   )
