@@ -12,6 +12,7 @@ import {
   ChevronRight,
   LogOut,
   Package,
+  Shield,
 } from 'lucide-react'
 import { PRODUCTS, getCategoryName } from '../data/products'
 import { CATEGORY_MENU } from '../data/categoryMenu'
@@ -310,6 +311,16 @@ export function Header() {
                           <Package className="h-3.5 w-3.5" aria-hidden="true" />
                           Đơn hàng của tôi
                         </Link>
+                        {(user.role?.code === 'STAFF' || user.role?.code === 'ADMIN') && (
+                          <Link
+                            to="/admin"
+                            onClick={() => setAccountOpen(false)}
+                            className="flex items-center gap-2 rounded-lg px-2 py-1.5 text-jt-navy hover:bg-jt-sand/20"
+                          >
+                            <Shield className="h-3.5 w-3.5" aria-hidden="true" />
+                            Trang quản trị ({user.role.code})
+                          </Link>
+                        )}
                         <button
                           type="button"
                           onClick={() => {

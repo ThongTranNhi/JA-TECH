@@ -26,19 +26,40 @@ export class ApiError extends Error {
   status: number
   code: string
   details?: unknown
+  retryAfterSeconds?: number
 
-  constructor(status: number, code: string, message: string, details?: unknown) {
+  constructor(
+    status: number,
+    code: string,
+    message: string,
+    details?: unknown,
+    retryAfterSeconds?: number,
+  ) {
     super(message)
     this.name = 'ApiError'
     this.status = status
     this.code = code
     this.details = details
+    this.retryAfterSeconds = retryAfterSeconds
   }
+}
+
+export interface PaginationMeta {
+  page: number
+  pageSize: number
+  total: number
+  totalPages: number
+}
+
+export interface PaginatedResponse<T> {
+  data: T
+  meta: PaginationMeta
 }
 
 interface ApiEnvelope<T> {
   success?: boolean
   data?: T
+  meta?: PaginationMeta
   error?: {
     code?: string
     message?: string
@@ -94,7 +115,19 @@ async function parseJsonSafe(response: Response): Promise<unknown> {
   }
 }
 
-function buildApiError(status: number, body: unknown, fallbackMessage: string): ApiError {
+function parseRetryAfter(header: string | null): number | undefined {
+  if (!header) return undefined
+  const num = Number(header.trim())
+  if (Number.isFinite(num) && num >= 0) return Math.ceil(num)
+  return undefined
+}
+
+function buildApiError(
+  status: number,
+  body: unknown,
+  fallbackMessage: string,
+  retryAfterSeconds?: number,
+): ApiError {
   if (body && typeof body === 'object') {
     const envelope = body as ApiEnvelope<unknown>
     if (envelope.error) {
@@ -103,13 +136,20 @@ function buildApiError(status: number, body: unknown, fallbackMessage: string): 
         envelope.error.code || `HTTP_${status}`,
         envelope.error.message || fallbackMessage,
         envelope.error.details,
+        retryAfterSeconds,
       )
     }
     const raw = body as { message?: string | string[]; code?: string }
     const msg = Array.isArray(raw.message) ? raw.message.join(', ') : raw.message
-    return new ApiError(status, raw.code || `HTTP_${status}`, msg || fallbackMessage)
+    return new ApiError(
+      status,
+      raw.code || `HTTP_${status}`,
+      msg || fallbackMessage,
+      undefined,
+      retryAfterSeconds,
+    )
   }
-  return new ApiError(status, `HTTP_${status}`, fallbackMessage)
+  return new ApiError(status, `HTTP_${status}`, fallbackMessage, undefined, retryAfterSeconds)
 }
 
 function unwrapData<T>(body: unknown): T {
@@ -170,7 +210,11 @@ export interface RequestOptions {
   signal?: AbortSignal
 }
 
-export async function apiRequest<T>(path: string, options: RequestOptions = {}, _retried = false): Promise<T> {
+async function executeRequest(
+  path: string,
+  options: RequestOptions = {},
+  _retried = false,
+): Promise<unknown> {
   const {
     method = 'GET',
     body,
@@ -180,8 +224,9 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}, 
     signal,
   } = options
 
+  const isFormData = typeof FormData !== 'undefined' && body instanceof FormData
   const requestHeaders: Record<string, string> = { ...headers }
-  if (body !== undefined && !requestHeaders['Content-Type']) {
+  if (body !== undefined && !isFormData && !requestHeaders['Content-Type']) {
     requestHeaders['Content-Type'] = 'application/json'
   }
   if (auth && inMemoryAccessToken) {
@@ -192,7 +237,7 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}, 
   const response = await fetch(`${API_BASE}${path}`, {
     method,
     headers: requestHeaders,
-    body: body !== undefined ? JSON.stringify(body) : undefined,
+    body: body === undefined ? undefined : isFormData ? body : JSON.stringify(body),
     credentials,
     cache: 'no-store',
     signal,
@@ -201,14 +246,35 @@ export async function apiRequest<T>(path: string, options: RequestOptions = {}, 
   if (response.status === 401 && auth && !_retried) {
     const refreshed = await refreshAccessToken()
     if (refreshed && versionAtStart === sessionVersion) {
-      return apiRequest<T>(path, options, true)
+      return executeRequest(path, options, true)
     }
   }
 
   const parsed = await parseJsonSafe(response)
   if (!response.ok) {
-    throw buildApiError(response.status, parsed, `Yêu cầu thất bại (HTTP ${response.status}).`)
+    throw buildApiError(
+      response.status,
+      parsed,
+      `Yêu cầu thất bại (HTTP ${response.status}).`,
+      parseRetryAfter(response.headers.get('Retry-After')),
+    )
   }
 
+  return parsed
+}
+
+export async function apiRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const parsed = await executeRequest(path, options)
   return unwrapData<T>(parsed)
+}
+
+export async function apiRequestWithMeta<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<PaginatedResponse<T>> {
+  const parsed = (await executeRequest(path, options)) as ApiEnvelope<T>
+  return {
+    data: (parsed && 'data' in parsed ? parsed.data : parsed) as T,
+    meta: parsed?.meta ?? { page: 1, pageSize: 20, total: 0, totalPages: 1 },
+  }
 }

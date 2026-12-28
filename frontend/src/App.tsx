@@ -1,13 +1,15 @@
 import { Suspense, lazy, useEffect, useRef } from 'react'
-import { BrowserRouter, Routes, Route, useLocation, Navigate, Outlet } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, useLocation, Navigate, Outlet, Link } from 'react-router-dom'
 import { AuthProvider } from './context/AuthContext'
 import { CatalogProvider } from './context/CatalogContext'
 import { CartProvider } from './context/CartContext'
+import { useAuth } from './hooks/useAuth'
 import { useCatalog } from './hooks/useCatalog'
 import { CatalogStatus } from './components/CatalogStatus'
 import { Header } from './components/Header'
 import { Footer } from './components/Footer'
 import { ToastContainer } from './components/ToastContainer'
+import { CatalogChat } from './components/CatalogChat'
 import { HomePage } from './pages/HomePage'
 
 const CatalogPage = lazy(() => import('./pages/CatalogPage').then((m) => ({ default: m.CatalogPage })))
@@ -30,6 +32,62 @@ const AdminPage = lazy(() => import('./pages/AdminPage').then((m) => ({ default:
 function CatalogRoutes() {
   const { status } = useCatalog()
   return status === 'ready' ? <Outlet /> : <CatalogStatus />
+}
+
+/** Guards /admin/* routes: requires authenticated STAFF or ADMIN session. */
+function AdminGuard() {
+  const { status, user } = useAuth()
+  const location = useLocation()
+
+  if (status === 'loading') {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-white p-6 text-sm font-medium text-jt-slate">
+        Đang kiểm tra phiên đăng nhập và quyền quản trị...
+      </div>
+    )
+  }
+
+  if (status === 'anonymous' || !user) {
+    const redirect = `${location.pathname}${location.search}`
+    return <Navigate to={`/dang-nhap?redirect=${encodeURIComponent(redirect)}`} replace />
+  }
+
+  const roleCode = user.role?.code
+  if (roleCode !== 'STAFF' && roleCode !== 'ADMIN') {
+    return (
+      <div className="flex min-h-screen flex-col items-center justify-center bg-jt-sand-tint/35 px-4 text-center">
+        <div className="max-w-md rounded-2xl border border-jt-slate/25 bg-white p-8 shadow-sm">
+          <p className="text-xs font-extrabold uppercase tracking-[0.18em] text-jt-burgundy">403 Forbidden</p>
+          <h1 className="mt-2 font-display text-2xl font-extrabold text-black">
+            Không có quyền truy cập
+          </h1>
+          <p className="mt-2 text-sm text-jt-slate">
+            Tài khoản <strong>{user.email}</strong> (vai trò {roleCode || 'CUSTOMER'}) không có quyền vào khu vực quản trị STAFF/ADMIN.
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link
+              to="/"
+              className="inline-flex items-center justify-center rounded-xl bg-jt-navy px-5 py-2.5 text-sm font-semibold text-white hover:bg-jt-terracotta"
+            >
+              Về trang chủ
+            </Link>
+            <Link
+              to="/ho-tro"
+              className="inline-flex items-center justify-center rounded-xl border border-jt-slate/30 px-5 py-2.5 text-sm font-semibold text-black hover:bg-jt-sand/20"
+            >
+              Hỗ trợ
+            </Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  return (
+    <Suspense fallback={<p role="status" className="p-6">Đang tải trang quản trị…</p>}>
+      <AdminPage />
+    </Suspense>
+  )
 }
 
 function ScrollToTop() {
@@ -130,6 +188,7 @@ function AppShell() {
         </Suspense>
       </main>
       <Footer />
+      <CatalogChat />
       <ToastContainer />
     </div>
   )
@@ -143,11 +202,7 @@ export function App() {
           <CartProvider>
             <ScrollToTop />
             <Routes>
-              <Route path="/admin/*" element={
-                <Suspense fallback={<p role="status" className="p-6">Đang tải trang quản trị…</p>}>
-                  <AdminPage />
-                </Suspense>
-              } />
+              <Route path="/admin/*" element={<AdminGuard />} />
               <Route path="*" element={<AppShell />} />
             </Routes>
           </CartProvider>

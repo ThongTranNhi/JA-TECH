@@ -406,7 +406,7 @@ export function HomePage() {
           type="button"
           onClick={scrollToTop}
           aria-label="Lên đầu trang"
-          className="fixed bottom-6 right-6 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-jt-burgundy/90 text-white shadow-md backdrop-blur-xs transition-colors hover:bg-jt-burgundy"
+          className="fixed bottom-20 right-5 z-30 inline-flex h-11 w-11 items-center justify-center rounded-full bg-jt-burgundy/90 text-white shadow-md backdrop-blur-xs transition-colors hover:bg-jt-burgundy"
         >
           <ArrowUp className="h-5 w-5" />
         </button>

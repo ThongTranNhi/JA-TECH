@@ -13,6 +13,14 @@
       "destination": "https://ja-tech-backend-staging.onrender.com/api/v1/products"
     },
     {
+      "source": "/api/v1/banners",
+      "destination": "https://ja-tech-backend-staging.onrender.com/api/v1/banners"
+    },
+    {
+      "source": "/api/v1/chatbot/query",
+      "destination": "https://ja-tech-backend-staging.onrender.com/api/v1/chatbot/query"
+    },
+    {
       "source": "/api/v1/auth/(.*)",
       "destination": "https://ja-tech-backend-staging.onrender.com/api/v1/auth/$1"
     },
@@ -35,6 +43,10 @@
     {
       "source": "/api/v1/orders/(.*)",
       "destination": "https://ja-tech-backend-staging.onrender.com/api/v1/orders/$1"
+    },
+    {
+      "source": "/api/v1/admin/(.*)",
+      "destination": "https://ja-tech-backend-staging.onrender.com/api/v1/admin/$1"
     },
     {
       "source": "/(.*)",
