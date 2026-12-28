@@ -10,14 +10,13 @@ import {
   X,
 } from 'lucide-react'
 import {
-  CATEGORIES,
   NEEDS,
-  PRODUCTS,
   type CategoryId,
   type NeedId,
 } from '../data/products'
 import { buildCatalogGuide } from '../data/catalogGuides'
 import { ProductCard } from '../components/ProductCard'
+import { useCatalog } from '../hooks/useCatalog'
 
 interface CatalogPageProps {
   mode: 'pc-parts' | 'laptop-accessories' | 'search'
@@ -92,6 +91,7 @@ function getPageNumbers(current: number, total: number): (number | 'ellipsis')[]
 
 export function CatalogPage({ mode }: CatalogPageProps) {
   const [searchParams, setSearchParams] = useSearchParams()
+  const { snapshot: { products, categories } } = useCatalog()
 
   const initialCat = (searchParams.get('category') as CategoryId | null) ?? 'all'
   const initialNeed = (searchParams.get('need') as NeedId | null) ?? 'all'
@@ -148,20 +148,20 @@ export function CatalogPage({ mode }: CatalogPageProps) {
 
   const baseProducts = useMemo(() => {
     if (mode === 'pc-parts') {
-      return PRODUCTS.filter((p) => p.categoryGroup === 'pc-parts')
+      return products.filter((p) => p.categoryGroup === 'pc-parts')
     }
     if (mode === 'laptop-accessories') {
       if (initialGroup === 'smart-devices') {
-        return PRODUCTS.filter((p) => p.categoryGroup === 'smart-devices')
+        return products.filter((p) => p.categoryGroup === 'smart-devices')
       }
-      return PRODUCTS.filter(
+      return products.filter(
         (p) =>
           p.categoryGroup === 'laptop-accessories' ||
           p.categoryGroup === 'smart-devices'
       )
     }
-    return PRODUCTS
-  }, [mode, initialGroup])
+    return products
+  }, [mode, initialGroup, products])
 
   const categoryScopedProducts = useMemo(() => {
     const kw = specKeyword.trim().toLowerCase()
@@ -386,7 +386,7 @@ export function CatalogPage({ mode }: CatalogPageProps) {
 
   const activeCategoryMeta =
     selectedCategory !== 'all'
-      ? CATEGORIES.find((c) => c.id === selectedCategory)
+      ? categories.find((c) => c.id === selectedCategory)
       : undefined
 
   const baseGroupTitle =

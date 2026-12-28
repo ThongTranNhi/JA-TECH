@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { ChevronLeft, ChevronRight, ShoppingCart, Star } from 'lucide-react'
-import { PRODUCTS, type Product } from '../data/products'
+import type { Product } from '../data/products'
+import { useCatalog } from '../hooks/useCatalog'
 import { calcDiscountPercent, formatVnd } from '../utils/format'
 import { useCart } from '../hooks/useCart'
 import { ProductCutoutImage } from './ProductCutoutImage'
@@ -71,11 +72,12 @@ const SHELVES: ShelfConfig[] = [
 
 function ProductShelfRow({ shelf }: { shelf: ShelfConfig }) {
   const { addItem } = useCart()
+  const { snapshot: { products } } = useCatalog()
   const [activeBrand, setActiveBrand] = useState<string>('all')
   const trackRef = useRef<HTMLDivElement>(null)
   const [canScroll, setCanScroll] = useState(false)
 
-  const baseItems = PRODUCTS.filter(shelf.match)
+  const baseItems = products.filter(shelf.match)
   const items = activeBrand === 'all' ? baseItems : baseItems.filter((p) => p.brand === activeBrand)
 
   const updateScrollButtons = useCallback(() => {
@@ -128,7 +130,7 @@ function ProductShelfRow({ shelf }: { shelf: ShelfConfig }) {
       variantLabel: defaultVariant?.label,
       price: p.price + (defaultVariant?.priceDelta ?? 0),
       image: p.image,
-      href: `/san-pham/${p.id}`,
+      href: `/san-pham/${p.slug}`,
     })
   }
 
@@ -210,7 +212,7 @@ function ProductShelfRow({ shelf }: { shelf: ShelfConfig }) {
             return (
               <Link
                 key={p.id}
-                to={`/san-pham/${p.id}`}
+                to={`/san-pham/${p.slug}`}
                 className="group flex w-[calc((100%-12px)/2)] shrink-0 snap-start flex-col justify-between rounded-xl border border-jt-slate/20 bg-white p-3 transition-colors duration-150 hover:border-jt-terracotta hover:shadow-sm sm:w-[calc((100%-24px)/3)] lg:w-[calc((100%-48px)/5)]"
               >
               <div>

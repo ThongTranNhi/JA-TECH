@@ -11,7 +11,7 @@ import {
   ChevronDown,
   ChevronRight,
 } from 'lucide-react'
-import { PRODUCTS, getCategoryName } from '../data/products'
+import { useCatalog } from '../hooks/useCatalog'
 import { CATEGORY_MENU } from '../data/categoryMenu'
 import { formatVnd } from '../utils/format'
 import { useCart } from '../hooks/useCart'
@@ -105,6 +105,7 @@ const NAV_ITEMS: Array<{ label: string; to: string; hot?: boolean }> = [
 ]
 
 export function Header() {
+  const { snapshot: { products }, status } = useCatalog()
   const { totalCount } = useCart()
   const { pathname, search } = useLocation()
   const navigate = useNavigate()
@@ -127,12 +128,12 @@ export function Header() {
 
   const trimmed = query.trim().toLowerCase()
   const suggestions = trimmed
-    ? PRODUCTS.filter(
+    ? products.filter(
         (p) =>
           p.name.toLowerCase().includes(trimmed) ||
           p.brand.toLowerCase().includes(trimmed) ||
           p.shortSpec.toLowerCase().includes(trimmed) ||
-          getCategoryName(p.category).toLowerCase().includes(trimmed)
+          p.categoryName?.toLowerCase().includes(trimmed)
       ).slice(0, 6)
     : []
 
@@ -622,13 +623,13 @@ export function Header() {
                     {suggestions.map((item) => (
                       <li key={item.id}>
                         <Link
-                          to={`/san-pham/${item.id}`}
+                          to={`/san-pham/${item.slug}`}
                           onClick={() => setSearchOpen(false)}
                           className="flex items-center justify-between gap-3 px-4 py-2.5 hover:bg-jt-sand/15"
                         >
                           <div className="flex min-w-0 items-center gap-3">
                             <img
-                              src={item.image}
+                              src={item.image || undefined}
                               alt=""
                               className="h-10 w-10 shrink-0 bg-white object-contain p-0.5"
                             />
@@ -637,7 +638,7 @@ export function Header() {
                                 {item.name}
                               </p>
                               <p className="truncate text-xs text-jt-slate">
-                                {getCategoryName(item.category)} • {item.shortSpec}
+                                {item.categoryName} • {item.shortSpec}
                               </p>
                             </div>
                           </div>
@@ -659,8 +660,8 @@ export function Header() {
                     </li>
                   </ul>
                 ) : (
-                  <p className="px-4 py-3 text-center text-sm text-jt-slate">
-                    Không tìm thấy sản phẩm mẫu khớp với “{query.trim()}”.
+                  <p className="px-4 py-3 text-center text-sm text-jt-slate" role="status">
+                    {status === 'loading' ? 'Đang tải sản phẩm…' : status === 'error' ? 'Chưa tải được sản phẩm.' : `Không tìm thấy sản phẩm khớp với “${query.trim()}”.`}
                   </p>
                 )}
               </div>

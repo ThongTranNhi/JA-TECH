@@ -6,7 +6,8 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { PRODUCTS, getCategoryName, type CategoryId } from '../data/products'
+import type { CategoryId } from '../data/products'
+import { useCatalog } from '../hooks/useCatalog'
 import { formatVnd } from '../utils/format'
 
 const CREAM = '#FFE4E6'
@@ -20,14 +21,6 @@ const FEATURED_PRODUCT_IDS: Partial<Record<CategoryId, string>> = {
   smartwatch: 'brand-garmin-garmin-forerunner-165-43mm-day-silicone',
 }
 
-const FEATURED_VISUALS: Partial<Record<CategoryId, string>> = {
-  'pc-gaming': '/images/featured-3d/cougar-pc-ryzen5-5600-rtx4060-3d.png',
-  laptop: '/images/featured-3d/asus-zenbook-14-um3406ga-3d.png',
-  gpu: '/images/featured-3d/msi-geforce-rtx5090-gaming-trio-3d.png',
-  monitor: '/images/featured-3d/acer-kg251q-z1-3d.png',
-  smartwatch: '/images/featured-3d/garmin-forerunner-165-3d.png',
-}
-
 const FEATURED_CATEGORIES: CategoryId[] = [
   'pc-gaming',
   'laptop',
@@ -37,31 +30,32 @@ const FEATURED_CATEGORIES: CategoryId[] = [
 ]
 
 export default function CarCategoriesTorvex() {
+  const { snapshot: { products } } = useCatalog()
   // Open the RTX 5090 panel first so the requested featured product is visible
   // as soon as visitors reach this section.
   const [cur, setCur] = useState(2)
   const [mobile, setMobile] = useState(false)
 
   const featuredItems = useMemo(() => {
-    return FEATURED_CATEGORIES.map((cat) => {
+    return FEATURED_CATEGORIES.flatMap((cat) => {
       const preferredId = FEATURED_PRODUCT_IDS[cat]
       const match =
-        PRODUCTS.find((p) => p.id === preferredId) ??
-        PRODUCTS.find((p) => p.category === cat && p.tags.includes('bestseller')) ??
-        PRODUCTS.find((p) => p.category === cat) ??
-        PRODUCTS[0]
-      return {
+        products.find((p) => p.category === cat && p.id === preferredId) ??
+        products.find((p) => p.category === cat && p.tags.includes('bestseller')) ??
+        products.find((p) => p.category === cat)
+      if (!match) return []
+      return [{
         id: match.id,
-        label: getCategoryName(match.category),
+        label: match.categoryName ?? match.category,
         title: match.name,
         count: `${match.brand} • ${match.stockStatus}`,
         line: match.shortSpec,
         from: formatVnd(match.price),
-        visual: FEATURED_VISUALS[cat] ?? match.image,
-        href: `/san-pham/${match.id}`,
-      }
+        visual: match.imageLarge || match.image || undefined,
+        href: `/san-pham/${match.slug}`,
+      }]
     })
-  }, [])
+  }, [products])
 
   useEffect(() => {
     const on = () => setMobile(window.innerWidth < 768)
@@ -69,6 +63,9 @@ export default function CarCategoriesTorvex() {
     window.addEventListener('resize', on)
     return () => window.removeEventListener('resize', on)
   }, [])
+
+  if (!featuredItems.length) return null
+  const activeIndex = Math.min(cur, featuredItems.length - 1)
 
   return (
     <section
@@ -94,7 +91,7 @@ export default function CarCategoriesTorvex() {
                 type="button"
                 onClick={() => setCur(i)}
                 className={`whitespace-nowrap text-[12px] font-bold uppercase tracking-[0.1em] transition xl:text-[13px] ${
-                  cur === i ? 'text-jt-sand underline underline-offset-4' : 'text-jt-sand/65 hover:text-jt-sand'
+                  activeIndex === i ? 'text-jt-sand underline underline-offset-4' : 'text-jt-sand/65 hover:text-jt-sand'
                 }`}
               >
                 {c.label}
@@ -105,7 +102,7 @@ export default function CarCategoriesTorvex() {
 
         <div className="relative flex h-[460px] min-h-0 gap-2.5 sm:h-[520px] lg:h-[560px]">
           {featuredItems.map((c, i) => {
-            const isOpen = cur === i
+            const isOpen = activeIndex === i
             return (
               <div
                 key={c.id}

@@ -88,9 +88,11 @@ export function ProductCutoutImage({ src, alt, className, onError }: ProductCuto
   const displaySrc = cached ?? src
 
   function handleLoad(event: SyntheticEvent<HTMLImageElement>) {
+    const imgEl = event.currentTarget
+    // Staging media can be displayed cross-origin, but its pixels are not readable by canvas.
+    if (new URL(imgEl.currentSrc, window.location.href).origin !== window.location.origin) return
     if (processed.current.has(src) || cutoutCache.has(src)) return
     processed.current.add(src)
-    const imgEl = event.currentTarget
     const run = () => {
       try {
         const cutout = removeLightBackground(imgEl)
@@ -111,7 +113,7 @@ export function ProductCutoutImage({ src, alt, className, onError }: ProductCuto
 
   return (
     <img
-      src={displaySrc}
+      src={displaySrc || undefined}
       alt={alt}
       loading="lazy"
       decoding="async"

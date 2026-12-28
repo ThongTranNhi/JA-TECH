@@ -10,7 +10,8 @@
 ============================================================================= */
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { PRODUCTS, type NeedId } from '../data/products';
+import type { NeedId } from '../data/products';
+import { useCatalog } from '../hooks/useCatalog';
 
 const C = {
   ink: '#000000',
@@ -100,6 +101,7 @@ const Arrow = ({ className = '' }: { className?: string }) => (
 );
 
 export default function FeaturesTutti() {
+  const { snapshot: { products }, status } = useCatalog();
   const grid = useRef<HTMLDivElement>(null);
   const imgs = useRef<(HTMLImageElement | null)[]>([]);
   const [shown, setShown] = useState(false);
@@ -180,7 +182,7 @@ export default function FeaturesTutti() {
       >
         {TILES.map((t, i) => {
           const delay = `${i * 90}ms`;
-          const count = PRODUCTS.filter((p) => p.needs.includes(t.c.need)).length;
+          const count = products.filter((p) => p.needs.includes(t.c.need)).length;
           if (t.kind === 'img') {
             imgIdx++;
             const ii = imgIdx;
@@ -202,7 +204,7 @@ export default function FeaturesTutti() {
                   style={{ transitionDelay: delay }}
                 />
                 <span className="absolute bottom-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[12px] font-bold text-black backdrop-blur">
-                  {count} sản phẩm
+                  {status === 'ready' ? `${count} sản phẩm` : 'Xem sản phẩm'}
                 </span>
               </Link>
             );

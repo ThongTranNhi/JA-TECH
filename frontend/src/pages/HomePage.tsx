@@ -1,13 +1,14 @@
 import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { ArrowUp, ChevronLeft, ChevronRight, Flame } from 'lucide-react'
-import { PRODUCTS } from '../data/products'
+import { CatalogStatus } from '../components/CatalogStatus'
 import { calcDiscountPercent, formatVnd } from '../utils/format'
 import { ScrollReveal } from '../components/ScrollReveal'
 import FeaturesTutti from '../components/FeaturesTutti'
 import CarCategoriesTorvex from '../components/CarCategoriesTorvex'
 import ProductShelves from '../components/ProductShelves'
 import { useScrollState } from '../hooks/useMotion'
+import { useCatalog } from '../hooks/useCatalog'
 
 const SHOP_ENTRIES = [
   { label: 'Laptop', img: '/images/cat-laptop.webp', to: '/laptop-phu-kien?category=laptop', tileBg: 'bg-jt-navy-pastel' },
@@ -30,6 +31,7 @@ const SHOP_ENTRIES = [
 
 export function HomePage() {
   const { pastHero } = useScrollState(24)
+  const { snapshot: { products } } = useCatalog()
 
   const heroFrameRef = useRef<HTMLElement>(null)
   const heroBgRef = useRef<HTMLDivElement>(null)
@@ -38,18 +40,9 @@ export function HomePage() {
   const watchEntryRef = useRef<HTMLAnchorElement>(null)
   const dealsCarouselRef = useRef<HTMLDivElement>(null)
 
-  const dealProducts = Array.from(
-    new Map(
-      PRODUCTS.filter(
-        (p) =>
-          p.category === 'laptop' &&
-          p.originalPrice !== undefined &&
-          p.originalPrice > p.price,
-      ).map((p) => [p.id, p]),
-    ).values(),
+  const dealProducts = products.filter((p) =>
+    p.category === 'laptop' && p.originalPrice !== undefined && p.originalPrice > p.price,
   ).slice(0, 12)
-
-  const getDealThumb = (deal: (typeof PRODUCTS)[number]) => deal.image
 
   const scrollDeals = (direction: 'left' | 'right') => {
     const el = dealsCarouselRef.current
@@ -247,7 +240,7 @@ export function HomePage() {
               Khám phá danh mục
             </h2>
             <Link
-              to="/linh-kien-pc"
+              to="/tim-kiem"
               className="text-xs font-semibold text-black hover:text-black hover:underline sm:text-sm"
             >
               Xem tất cả sản phẩm
@@ -334,12 +327,11 @@ export function HomePage() {
                       deal.originalPrice && deal.originalPrice > deal.price
                         ? deal.originalPrice - deal.price
                         : 0
-                    const thumb = getDealThumb(deal)
 
                     return (
                       <Link
                         key={deal.id}
-                        to={`/san-pham/${deal.id}`}
+                        to={`/san-pham/${deal.slug}`}
                         className="group flex w-[62%] shrink-0 snap-start flex-col justify-between rounded-xl bg-white p-3.5 shadow-xs transition-transform duration-[180ms] hover:-translate-y-0.5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white motion-reduce:transition-none sm:w-[215px] lg:w-[calc((100%-48px)/5)] xl:w-[calc((100%-60px)/6)]"
                       >
                         <div>
@@ -350,7 +342,7 @@ export function HomePage() {
                               </span>
                             )}
                             <img
-                              src={thumb}
+                              src={deal.image || undefined}
                               alt={deal.name}
                               loading="lazy"
                               decoding="async"
@@ -402,6 +394,7 @@ export function HomePage() {
       </div>
 
       {/* 5. SẢN PHẨM ĐƯỢC QUAN TÂM (Torvex slanted sticky-scroll panels) */}
+      <CatalogStatus />
       <CarCategoriesTorvex />
 
       {/* 6. KỆ SẢN PHẨM THEO NHÓM */}

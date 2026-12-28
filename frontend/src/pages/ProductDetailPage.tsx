@@ -11,14 +11,15 @@ import {
   ShoppingBag,
   Star,
 } from 'lucide-react'
-import { getProductById, getCategoryName, PRODUCTS } from '../data/products'
+import { useCatalog } from '../hooks/useCatalog'
 import { calcDiscountPercent, formatVnd } from '../utils/format'
 import { useCart } from '../hooks/useCart'
 import { ProductCard } from '../components/ProductCard'
 
 export function ProductDetailPage() {
   const { id } = useParams<{ id: string }>()
-  const product = id ? getProductById(id) : undefined
+  const { snapshot: { products, categories } } = useCatalog()
+  const product = products.find((item) => item.slug === id) ?? products.find((item) => item.id === id)
   const { addItem } = useCart()
   const [selectedVariantId, setSelectedVariantId] = useState('')
   const [quantity, setQuantity] = useState(1)
@@ -44,7 +45,8 @@ export function ProductDetailPage() {
   const activeVariant = product.variants?.find((variant) => variant.id === selectedVariantId)
   const finalPrice = product.price + (activeVariant?.priceDelta ?? 0)
   const discount = calcDiscountPercent(finalPrice, product.originalPrice)
-  const related = PRODUCTS.filter(
+  const category = categories.find((item) => item.id === product.category)
+  const related = products.filter(
     (item) => item.id !== product.id && (item.category === product.category || item.categoryGroup === product.categoryGroup),
   ).slice(0, 4)
 
@@ -58,7 +60,7 @@ export function ProductDetailPage() {
         variantLabel: activeVariant?.label,
         price: finalPrice,
         image: product.image,
-        href: `/san-pham/${product.id}`,
+        href: `/san-pham/${product.slug}`,
       },
       quantity,
     )
@@ -69,8 +71,8 @@ export function ProductDetailPage() {
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-xs text-jt-slate sm:text-sm">
         <Link to="/" className="transition hover:text-jt-burgundy">Trang chủ</Link>
         <ChevronRight className="h-3.5 w-3.5 text-jt-slate/50" aria-hidden="true" />
-        <Link to={product.categoryGroup === 'pc-parts' ? '/linh-kien-pc' : '/laptop-phu-kien'} className="transition hover:text-jt-burgundy">
-          {getCategoryName(product.category)}
+        <Link to={category?.route ?? '/tim-kiem'} className="transition hover:text-jt-burgundy">
+          {product.categoryName}
         </Link>
         <ChevronRight className="h-3.5 w-3.5 text-jt-slate/50" aria-hidden="true" />
         <span className="max-w-[48vw] truncate font-semibold text-black" aria-current="page">{product.name}</span>
@@ -81,7 +83,7 @@ export function ProductDetailPage() {
           <div className="relative grid min-h-[340px] place-items-center overflow-hidden rounded-[26px] border border-jt-slate/15 bg-[#f4f4f1] p-6 sm:min-h-[480px] sm:p-12">
             <div className="pointer-events-none absolute inset-0 opacity-50" style={{ backgroundImage: 'radial-gradient(#d7d9d6 0.75px, transparent 0.75px)', backgroundSize: '18px 18px' }} />
             <img
-              src={product.image}
+              src={product.imageLarge || product.image || undefined}
               alt={product.name}
               fetchPriority="high"
               decoding="async"
@@ -95,7 +97,7 @@ export function ProductDetailPage() {
             )}
           </div>
           <div className="mt-4 flex items-center justify-between border-b border-jt-slate/20 pb-3 text-xs text-jt-slate">
-            <span className="font-semibold text-black">{product.brand} <span className="mx-1 text-jt-slate/50">/</span> {getCategoryName(product.category)}</span>
+            <span className="font-semibold text-black">{product.brand} <span className="mx-1 text-jt-slate/50">/</span> {product.categoryName}</span>
             <span>Ảnh và thông tin theo dữ liệu sản phẩm mẫu</span>
           </div>
         </div>

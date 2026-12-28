@@ -31,7 +31,7 @@ import {
 } from '../data/buildPc'
 import { formatVnd } from '../utils/format'
 import { useCart } from '../hooks/useCart'
-import { PRODUCTS } from '../data/products'
+import { useCatalog } from '../hooks/useCatalog'
 import { ProductCard } from '../components/ProductCard'
 
 interface SavedBuild {
@@ -44,6 +44,7 @@ interface SavedBuild {
 const SAVED_BUILDS_KEY = 'jatech-saved-builds-v1'
 
 export function BuildPcPage() {
+  const { snapshot: { products } } = useCatalog()
   const [presets] = useState(() => [...BUILD_PRESETS, ...readOperations().presets])
   const { addItem } = useCart()
   const [selectedPurpose, setSelectedPurpose] = useState<'office-study' | 'gaming' | 'creator'>('gaming')
@@ -154,7 +155,7 @@ export function BuildPcPage() {
   const requiredMissing = BUILD_SLOTS.filter((slot) => slot.required && !selectedIds[slot.id]).length
   const selectedCount = Object.keys(selectedParts).length
   const budgetProgress = Math.min((totalPrice / budgetTarget) * 100, 100)
-  const recommendedPcs = PRODUCTS.filter((product) => product.category === 'pc-gaming').slice(0, 3)
+  const recommendedPcs = products.filter((product) => product.category === 'pc-gaming').slice(0, 3)
 
   return (
     <div className="min-h-screen bg-jt-sand-tint text-black">
@@ -205,7 +206,7 @@ export function BuildPcPage() {
           <div className="mt-4 grid gap-3 md:grid-cols-3">
             {presets.map((preset) => {
               const active = selectedPresetId === preset.id
-              const presetImage = PRODUCTS.find((product) => product.category === 'pc-gaming' && product.needs.includes(preset.purpose))?.image
+              const presetImage = products.find((product) => product.category === 'pc-gaming' && product.needs.includes(preset.purpose))?.image
               const PurposeIcon = preset.purpose === 'gaming' ? Gamepad2 : preset.purpose === 'creator' ? Palette : BriefcaseBusiness
               return (
                 <button
